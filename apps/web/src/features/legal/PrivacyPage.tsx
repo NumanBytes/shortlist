@@ -32,7 +32,7 @@ export function PrivacyPage() {
             </li>
             <li>
               <b>Jobs:</b> the sources you follow, the job postings found for you, their scores, the resumes drafted,
-              and what you mark as applied. Basis: contract.
+              what you mark as applied, and the companies you hide. Basis: contract.
             </li>
             {legal.gmail && (
               <li>

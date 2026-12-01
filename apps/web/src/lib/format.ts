@@ -167,3 +167,10 @@ export function deviceName(userAgent: string | null): string {
                 : null;
   return os ? `${browser} on ${os}` : browser;
 }
+
+// A company name to end a sentence with: "Acme Inc." then a full stop would read "Acme Inc..".
+export const inSentence = (name: string) => name.replace(/\.+$/, '');
+
+// "13 Nov 2026": a date the user reads, never a locale's 11/13/2026 that reads differently by country.
+export const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });

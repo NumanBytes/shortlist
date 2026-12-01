@@ -89,6 +89,7 @@ export class AccountService {
         skills: { include: { evidence: true } },
         education: true,
         neverClaims: true,
+        hiddenCompanies: true,
         careerImports: true,
         jobSources: true,
         discoveryPrefs: true,

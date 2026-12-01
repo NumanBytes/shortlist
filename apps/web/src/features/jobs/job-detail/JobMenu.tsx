@@ -1,4 +1,5 @@
-import { Link2, RotateCw, Undo2, X } from 'lucide-react';
+import { EyeOff, Link2, RotateCw, Undo2, X } from 'lucide-react';
+import { useHideCompanyAction } from '../../../lib/hooks/useHideCompany';
 import { MoreMenu, type MenuAction } from '../../../components/MoreMenu';
 import { useToast } from '../../../components/Toast';
 import { useAnalyzeJob, useSetJobStatus } from '../../../lib/queries';
@@ -9,6 +10,7 @@ export function JobMenu({ job }: { job: JobDetail }) {
   const toast = useToast();
   const analyze = useAnalyzeJob();
   const setStatus = useSetJobStatus();
+  const hideCompany = useHideCompanyAction();
   const skipped = job.status === 'SKIPPED';
   const actions: MenuAction[] = [];
   if (job.sourceUrl)
@@ -47,5 +49,11 @@ export function JobMenu({ job }: { job: JobDetail }) {
         },
       ),
   });
+  if (!job.hiddenCompanyId)
+    actions.push({
+      label: `Hide ${job.company}`,
+      icon: <EyeOff className="size-[18px]" />,
+      onSelect: () => hideCompany(job.company),
+    });
   return <MoreMenu title={`${job.title} · ${job.company}`} actions={actions} />;
 }

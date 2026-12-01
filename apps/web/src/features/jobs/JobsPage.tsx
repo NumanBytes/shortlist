@@ -1,12 +1,14 @@
-import { ChevronDown, Filter, Inbox, MousePointerClick, RotateCw, WifiOff, X } from 'lucide-react';
-import { useState } from 'react';
+import type { FoundWithin } from '@shortlist/shared';
+import { ChevronDown, Filter, Inbox, MousePointerClick, RotateCw, SearchX, WifiOff, X } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { Outlet, useParams, useSearchParams } from 'react-router';
 import { groupByDay } from './by-day';
 import { AddJobButton } from './AddJob';
 import { FindNewJobs } from './FindNewJobs';
+import { FilterButton, FilterPills, JobSearch, activeFilterCount, type ListFilters, type WorkMode } from './JobFilters';
 import { JobRow } from './JobRow';
 import { Button, Chip, EmptyState, IconButton, Segmented, Skeleton } from '../../components/ui';
-import { useJobCounts, useJobs, type JobSort } from '../../lib/queries';
+import { useJobCounts, useJobs } from '../../lib/queries';
 import { PageHeader } from '../../layout/AppShell';
 import type { JobListItem, JobStatus, Verdict } from '../../lib/types';
 
@@ -22,44 +24,81 @@ const TAB_STATUS: Record<Tab, JobStatus | undefined> = {
 };
 const PIPELINE: JobStatus[] = ['APPLIED', 'ASSESSMENT', 'INTERVIEWING', 'OFFER', 'REJECTED', 'WITHDRAWN'];
 
-// List state lives in the URL (?tab=&verdict=&sort=&source=), so opening a job and coming
-// back — or the phone's back gesture — returns to exactly the same list.
+// List state lives in the URL (?tab=&verdict=&sort=&source=&q=&mode=&salary=&found=), so
+// opening a job and coming back — or the phone's back gesture — returns to exactly the same list.
+const WORK_MODES: WorkMode[] = ['REMOTE', 'HYBRID', 'ONSITE'];
+const FOUND: FoundWithin[] = ['1d', '3d', '7d', '30d'];
+const URL_KEY: Record<keyof ListFilters, string> = {
+  q: 'q',
+  workMode: 'mode',
+  salary: 'salary',
+  found: 'found',
+  sort: 'sort',
+};
+
 function useListState() {
   const [params, setParams] = useSearchParams();
   const source = params.get('source') ?? undefined;
   const requested = (params.get('tab') as Tab | null) ?? 'new';
   const tab = requested === 'all' && !source ? 'new' : requested;
   const verdict = (params.get('verdict') as VerdictFilter | null) ?? 'all';
-  // Newest day first unless the user picked best match (an old ?sort=recent link lands here too).
-  const sort: JobSort = params.get('sort') === 'score' ? 'score' : 'day';
-  const set = (key: string, value: string, fallback: string) =>
-    setParams(
-      (p) => {
-        const next = new URLSearchParams(p);
-        if (value === fallback) next.delete(key);
-        else next.set(key, value);
-        return next;
-      },
-      { replace: true },
-    );
-  return {
-    tab,
-    verdict,
-    sort,
-    source,
-    clearSource: () =>
+  const mode = params.get('mode') as WorkMode | null;
+  const found = params.get('found') as FoundWithin | null;
+  const filters: ListFilters = {
+    q: params.get('q') ?? '',
+    workMode: mode && WORK_MODES.includes(mode) ? mode : undefined,
+    salary: params.get('salary') === 'listed' ? 'listed' : undefined,
+    found: found && FOUND.includes(found) ? found : undefined,
+    // Newest day first unless the user picked best match (an old ?sort=recent link lands here too).
+    sort: params.get('sort') === 'score' ? 'score' : 'day',
+  };
+  const update = useCallback(
+    (changes: Record<string, string | undefined>) =>
       setParams(
         (p) => {
           const next = new URLSearchParams(p);
-          next.delete('source');
-          if (next.get('tab') === 'all') next.delete('tab');
+          for (const [key, value] of Object.entries(changes)) {
+            if (value) next.set(key, value);
+            else next.delete(key);
+          }
           return next;
         },
         { replace: true },
       ),
-    setTab: (v: Tab) => set('tab', v, 'new'),
-    setVerdict: (v: VerdictFilter) => set('verdict', v, 'all'),
-    setSort: (v: JobSort) => set('sort', v, 'day'),
+    [setParams],
+  );
+  const setFilters = useCallback(
+    (changes: Partial<ListFilters>) =>
+      update(
+        Object.fromEntries(
+          Object.entries(changes).map(([k, v]) => [
+            URL_KEY[k as keyof ListFilters],
+            // The defaults stay out of the URL.
+            k === 'sort' && v === 'day' ? undefined : (v as string | undefined),
+          ]),
+        ),
+      ),
+    [update],
+  );
+  return {
+    tab,
+    verdict,
+    source,
+    filters,
+    // What the API filters on: everything but the sort and the verdict (verdict is filtered here).
+    apiFilters: {
+      sourceId: source,
+      q: filters.q || undefined,
+      workMode: filters.workMode,
+      salary: filters.salary,
+      found: filters.found,
+    },
+    setFilters,
+    clearFilters: () => update({ q: undefined, mode: undefined, salary: undefined, found: undefined, sort: undefined }),
+    setSearch: useCallback((q: string) => update({ q: q || undefined }), [update]),
+    clearSource: () => update({ source: undefined, ...(params.get('tab') === 'all' ? { tab: undefined } : {}) }),
+    setTab: (v: Tab) => update({ tab: v === 'new' ? undefined : v }),
+    setVerdict: (v: VerdictFilter) => update({ verdict: v === 'all' ? undefined : v }),
   };
 }
 
@@ -89,8 +128,9 @@ export function NoJobSelected() {
 
 function JobsList({ selectedId }: { selectedId?: string }) {
   const s = useListState();
-  const jobs = useJobs(TAB_STATUS[s.tab], s.sort, s.source);
-  const counts = useJobCounts(s.source);
+  const jobs = useJobs(TAB_STATUS[s.tab], s.filters.sort, s.apiFilters);
+  const counts = useJobCounts(s.apiFilters);
+  const filtered = activeFilterCount(s.filters) > 0 || !!s.filters.q;
   const [showWeaker, setShowWeaker] = useState(false);
 
   const all = (jobs.data ?? []).filter((j) => s.tab !== 'applied' || PIPELINE.includes(j.status));
@@ -101,7 +141,7 @@ function JobsList({ selectedId }: { selectedId?: string }) {
   const fold = s.verdict === 'all';
   const main = fold ? visible.filter((j) => j.match?.verdict !== 'SKIP') : visible;
   const weaker = fold ? visible.filter((j) => j.match?.verdict === 'SKIP') : [];
-  const days = s.sort === 'day' ? groupByDay(main) : null;
+  const days = s.filters.sort === 'day' ? groupByDay(main) : null;
 
   const c = counts.data;
   const tabCount = (t: Tab) =>
@@ -119,6 +159,12 @@ function JobsList({ selectedId }: { selectedId?: string }) {
       <PageHeader title="Jobs">
         <AddJobButton />
       </PageHeader>
+
+      <div className="flex gap-2">
+        <JobSearch value={s.filters.q} onChange={s.setSearch} />
+        <FilterButton filters={s.filters} onChange={s.setFilters} onClear={s.clearFilters} />
+      </div>
+      <FilterPills filters={s.filters} onChange={s.setFilters} />
 
       {s.source && (
         <div className="flex items-center gap-2 rounded-md bg-surface-2 py-1 pr-1 pl-3.5 text-footnote text-muted">
@@ -176,24 +222,10 @@ function JobsList({ selectedId }: { selectedId?: string }) {
               Skip
             </Chip>
           </fieldset>
-          {/* Both orders on show, the current one selected (UI audit J4) — not one button
-              whose label names the state it's already in. */}
-          <div className="flex items-center justify-between gap-3">
-            <p className="px-1 text-caption text-muted tabular-nums">
-              {visible.length} {visible.length === 1 ? 'match' : 'matches'}
-            </p>
-            <div className="w-52">
-              <Segmented<JobSort>
-                label="Sort"
-                value={s.sort}
-                onChange={s.setSort}
-                options={[
-                  { value: 'day', label: 'By day' },
-                  { value: 'score', label: 'Best match' },
-                ]}
-              />
-            </div>
-          </div>
+          <p className="px-1 text-caption text-muted tabular-nums">
+            {visible.length} {visible.length === 1 ? 'match' : 'matches'}
+            {s.filters.sort === 'score' ? ', best match first' : ''}
+          </p>
         </>
       )}
 
@@ -208,7 +240,17 @@ function JobsList({ selectedId }: { selectedId?: string }) {
           </div>
         </EmptyState>
       )}
-      {jobs.isSuccess && visible.length === 0 && (
+      {jobs.isSuccess && visible.length === 0 && filtered && (
+        <EmptyState icon={<SearchX className="size-6" />} title="No jobs match">
+          Nothing in this tab matches your search and filters.
+          <div className="mt-4">
+            <Button variant="secondary" size="sm" onClick={s.clearFilters}>
+              Clear search and filters
+            </Button>
+          </div>
+        </EmptyState>
+      )}
+      {jobs.isSuccess && visible.length === 0 && !filtered && (
         <EmptyState icon={<Inbox className="size-6" />} title={s.tab === 'new' ? 'No new jobs' : 'Nothing here yet'}>
           {s.tab === 'new' && !s.source ? (
             <>

@@ -14,19 +14,44 @@ export const JobStatus = z.enum([
 ]);
 export type JobStatus = z.infer<typeof JobStatus>;
 
+// Narrowing the Jobs list (docs/web-design.md §8.4.5). The same filters apply to the tab counts,
+// so a tab never shows a number its list can't show.
+export const WorkModeFilter = z.enum(['REMOTE', 'HYBRID', 'ONSITE']);
+// Rolling windows, not calendar days: "today" would need each user's time zone, and "found in the
+// last 24 hours" answers the same question without it.
+export const FoundWithin = z.enum(['1d', '3d', '7d', '30d']);
+export type FoundWithin = z.infer<typeof FoundWithin>;
+export const FOUND_WITHIN_DAYS: Record<FoundWithin, number> = { '1d': 1, '3d': 3, '7d': 7, '30d': 30 };
+
+const JobFilters = {
+  // Only jobs from this JobSource ("24 jobs" on the Sources page links here).
+  sourceId: z.string().uuid().optional(),
+  // Words in the title, company or location.
+  q: z.string().trim().max(100).optional(),
+  workMode: WorkModeFilter.optional(),
+  // "listed": only postings that state a salary.
+  salary: z.literal('listed').optional(),
+  found: FoundWithin.optional(),
+};
+
 export const ListJobsQuerySchema = z
   .object({
     status: JobStatus.optional(),
     // "score": best match first (unscored last); "recent": newest first.
     sort: z.enum(['score', 'recent']).default('score'),
-    // Only jobs from this JobSource ("24 jobs" on the Sources page links here).
-    sourceId: z.string().uuid().optional(),
+    ...JobFilters,
   })
   .strict();
 export type ListJobsQuery = z.infer<typeof ListJobsQuerySchema>;
 
-export const JobCountsQuerySchema = z.object({ sourceId: z.string().uuid().optional() }).strict();
+export const JobCountsQuerySchema = z.object(JobFilters).strict();
 export type JobCountsQuery = z.infer<typeof JobCountsQuerySchema>;
+export type JobFilters = JobCountsQuery;
+
+// "Hide this company" (docs/discovery.md §9.17): its jobs leave New and Interested, and later
+// searches don't add its jobs. The name is the company as a job shows it.
+export const HideCompanySchema = z.object({ company: z.string().trim().min(1).max(200) }).strict();
+export type HideCompanyInput = z.infer<typeof HideCompanySchema>;
 
 // The user moves a job through their pipeline. Shortlist never applies on its own —
 // APPLIED only ever records what the user did (Agents.md §1: the human clicks submit).

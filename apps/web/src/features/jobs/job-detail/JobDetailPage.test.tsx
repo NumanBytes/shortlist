@@ -6,6 +6,8 @@ import { mockFetch, renderWithProviders } from '../../../test/render';
 import { JobDetailPage } from './JobDetailPage';
 
 const detail: JobDetail = {
+  previousApplication: null,
+  hiddenCompanyId: null,
   ...job,
   rawJD: 'Build MERN apps.',
   seniority: 'MID',

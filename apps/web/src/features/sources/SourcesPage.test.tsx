@@ -20,7 +20,7 @@ function setup() {
   const fetchMock = vi.fn(async (url: string, init: RequestInit = {}) => {
     const body = url.endsWith('/ai/usage')
       ? usage
-      : url.endsWith('/discovery/sources')
+      : url.endsWith('/discovery/sources') || url.endsWith('/hidden-companies')
         ? []
         : url.endsWith('/gmail')
           ? {

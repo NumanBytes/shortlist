@@ -1,12 +1,22 @@
-import { AlertTriangle, ChevronDown, Info, RotateCw } from 'lucide-react';
+import { AlertTriangle, ChevronDown, EyeOff, History, Info, RotateCw } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PartialJobNotice } from '../PartialJobNotice';
 import { ResumeSection } from '../../resume/ResumeSection';
 import { ScoreRing } from '../../../components/ScoreRing';
 import { VerdictBadge } from '../../../components/VerdictBadge';
 import { Badge, Button, Card } from '../../../components/ui';
-import { isAggregator, postedLabel, prettyLocation, sourceName, timeAgo } from '../../../lib/format';
-import { useAnalyzeJob } from '../../../lib/queries';
+import {
+  inSentence,
+  isAggregator,
+  postedLabel,
+  prettyLocation,
+  shortDate,
+  sourceName,
+  timeAgo,
+} from '../../../lib/format';
+import { useAnalyzeJob, useUnhideCompany } from '../../../lib/queries';
+import { PushLink } from '../../../components/PushLink';
+import { useToast } from '../../../components/Toast';
 import type { JobDetail } from '../../../lib/types';
 import { Gaps, Risks, Strengths } from './MatchSections';
 import { ActionBar } from './StatusControls';
@@ -101,6 +111,8 @@ export function Detail({ job }: { job: JobDetail }) {
         </div>
       )}
 
+      <CompanyNotes job={job} />
+
       {job.isPartial && <PartialJobNotice job={job} />}
 
       <ResumeSection job={job} />
@@ -171,6 +183,60 @@ function Description({ title, text }: { title: string; text: string }) {
         </button>
       )}
     </section>
+  );
+}
+
+const STAGE: Partial<Record<JobDetail['status'], string>> = {
+  APPLIED: 'no reply recorded yet',
+  ASSESSMENT: 'at the assessment stage',
+  INTERVIEWING: 'interviewing',
+  OFFER: 'an offer',
+  REJECTED: 'rejected',
+  WITHDRAWN: 'withdrawn',
+};
+
+// What the user already knows about this company (docs/discovery.md §9.17): an earlier
+// application there, and whether they hid it.
+function CompanyNotes({ job }: { job: JobDetail }) {
+  const unhide = useUnhideCompany();
+  const toast = useToast();
+  const prev = job.previousApplication;
+  if (!prev && !job.hiddenCompanyId) return null;
+  return (
+    <div className="space-y-2">
+      {prev && (
+        <div className="flex gap-3 rounded-lg bg-stretch-bg p-4 text-body text-stretch-fg">
+          <History className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>
+            You applied to {job.company}
+            {prev.appliedAt && <> on {shortDate(prev.appliedAt)}</>} for{' '}
+            <PushLink to={`/jobs/${prev.id}`} dir="forward" className="font-semibold underline">
+              {prev.title}
+            </PushLink>{' '}
+            ({STAGE[prev.status] ?? prev.status.toLowerCase()}).
+          </p>
+        </div>
+      )}
+      {job.hiddenCompanyId && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-surface-2 p-4 text-body text-fg">
+          <EyeOff className="size-4 shrink-0 text-muted" aria-hidden="true" />
+          <p className="min-w-0 flex-1">You hid {inSentence(job.company)}. Its new jobs stay out of your lists.</p>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={unhide.isPending}
+            onClick={() =>
+              unhide.mutate(job.hiddenCompanyId!, {
+                onSuccess: () => toast({ text: `Showing ${inSentence(job.company)} again` }),
+                onError: (err) => toast({ text: err.message, tone: 'error' }),
+              })
+            }
+          >
+            Show again
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 

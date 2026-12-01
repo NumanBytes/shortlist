@@ -6,6 +6,8 @@ import { job as listJob } from '../../test/fixtures';
 import { ResumeSection } from './ResumeSection';
 
 const job: JobDetail = {
+  previousApplication: null,
+  hiddenCompanyId: null,
   ...listJob,
   status: 'INTERESTED',
   rawJD: '',

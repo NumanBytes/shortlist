@@ -154,6 +154,7 @@ model User {
   aiSettings           AiSettings?
   education            Education[]
   neverClaims          NeverClaim[]
+  hiddenCompanies      HiddenCompany[]
   careerImports        CareerImport[]
   pushSubscriptions    PushSubscription[]
   notifications        Notification[]
@@ -627,6 +628,23 @@ model AiUsage {
 // §13.8). Data, not code: they were a hardcoded Azure / Node.js-at-work check in shared code
 // until 2026-10-13. Only the user edits the list; tailoring reads it and refuses any bullet
 // that mentions a term in its scope.
+// "Hide this company" (docs/discovery.md §9.17). `key` is the name normalized the way dedupe
+// normalizes companies (normalizeCompany), so "Acme Inc." and "ACME" are one company; `name` is
+// how the user saw it. Its jobs leave New and Interested (filtered at read time, so showing the
+// company again brings them back), and discovery doesn't store its new postings.
+model HiddenCompany {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name String
+  key  String
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
 model NeverClaim {
   id     String @id @default(uuid())
   userId String

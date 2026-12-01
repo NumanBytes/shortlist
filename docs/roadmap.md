@@ -66,6 +66,12 @@ designed with the user 2026-10-12).
   account review.
 - Phase 5: job alerts by email forwarding (needs a domain and an inbound-mail service).
 - Phase 6: the application kit ([§13.5](resume.md)) — the biggest gap against Job Radar.
+- **From the Job Radar (2026-12-01), four batches:** ~~1, finding jobs faster~~ — built
+  2026-12-01 (`feat/find-faster`, [§8.4.5](web-design.md), [§9.17](discovery.md)): search, one
+  Filter & sort sheet with pills, hidden companies, "Applied here before", a menu on each row.
+  Next: 2, an Applications screen (stage tiles, interview rate by source, CSV export, adding an
+  application made elsewhere); 3, gaps into evidence (a gap opens the evidence form for that skill;
+  the resume shows which evidence each bullet came from); 4, the application kit (phase 6).
 - ~~Before a public launch: privacy policy, terms, account deletion and data export~~ — built
   2026-11-19 (`feat/pre-launch`, [§8.8–8.9](security.md)): self-serve export and deletion, public
   terms, privacy, refund (14 days) and pricing pages filled from `LEGAL_*` settings. To go live:

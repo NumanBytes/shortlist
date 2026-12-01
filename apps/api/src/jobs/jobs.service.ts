@@ -1,9 +1,16 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@shortlist/db';
-import type { AddJobInput, ListJobsQuery, UpdateJobInput } from '@shortlist/shared';
-import { dedupeHash } from '@shortlist/shared/node';
+import {
+  FOUND_WITHIN_DAYS,
+  type AddJobInput,
+  type JobFilters,
+  type ListJobsQuery,
+  type UpdateJobInput,
+} from '@shortlist/shared';
+import { dedupeHash, normalizeCompany } from '@shortlist/shared/node';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { JobQueues } from '../queue/job-queues.js';
+import { HIDEABLE, applications, hiddenCompanyNames, notHidden } from './companies.js';
 
 // The list omits the description (rawJD can be several KB per job); GET /jobs/:id has it.
 const LIST_SELECT = {
@@ -68,13 +75,44 @@ export class JobsService {
     private readonly queues: JobQueues,
   ) {}
 
-  async list(userId: string, query: ListJobsQuery) {
-    const where = {
+  // The filters the Jobs list and its tab counts share (docs/web-design.md §8.4.5), plus the
+  // hidden companies (docs/discovery.md §9.17).
+  private async filterWhere(userId: string, f: JobFilters): Promise<Prisma.JobWhereInput> {
+    const words = (f.q ?? '').split(/\s+/).filter(Boolean);
+    const and: Prisma.JobWhereInput[] = [
+      notHidden(await hiddenCompanyNames(this.prisma, userId)),
+      // Every word must appear somewhere: "react lahore" finds React jobs in Lahore.
+      ...words.map((w) => ({
+        OR: (['title', 'company', 'location'] as const).map((field) => ({
+          [field]: { contains: w, mode: 'insensitive' as const },
+        })),
+      })),
+      f.salary === 'listed' ? { salary: { not: null }, NOT: { salary: '' } } : {},
+      f.found ? { discoveredAt: { gte: new Date(Date.now() - FOUND_WITHIN_DAYS[f.found] * 86_400_000) } } : {},
+    ];
+    return {
       userId,
-      ...(query.status ? { status: query.status } : {}),
-      ...(query.sourceId ? { jobSourceId: query.sourceId } : {}),
+      ...(f.sourceId ? { jobSourceId: f.sourceId } : {}),
+      ...(f.workMode ? { workMode: f.workMode } : {}),
+      AND: and,
     };
-    if (query.sort === 'recent') {
+  }
+
+  async list(userId: string, query: ListJobsQuery) {
+    const where = { ...(await this.filterWhere(userId, query)), ...(query.status ? { status: query.status } : {}) };
+    const [jobs, applied] = await Promise.all([this.listJobs(where, query.sort), applications(this.prisma, userId)]);
+    // "Applied here before" (docs/discovery.md §9.17): on a job still to decide on, from a
+    // company the user has applied to through another job.
+    const appliedKeys = new Set(applied.map((a) => a.key));
+    return jobs.map((j) => ({
+      ...j,
+      appliedBefore:
+        (HIDEABLE.includes(j.status) || j.status === 'SKIPPED') && appliedKeys.has(normalizeCompany(j.company)),
+    }));
+  }
+
+  private async listJobs(where: Prisma.JobWhereInput, sort: ListJobsQuery['sort']) {
+    if (sort === 'recent') {
       return this.prisma.job.findMany({
         where,
         select: LIST_SELECT,
@@ -104,11 +142,12 @@ export class JobsService {
     return [...scored, ...unscored];
   }
 
-  // How many jobs are at each status — the counts on the Jobs tabs ("New 41").
-  async counts(userId: string, sourceId?: string) {
+  // How many jobs are at each status — the counts on the Jobs tabs ("New 41"), under the same
+  // filters as the list.
+  async counts(userId: string, filters: JobFilters) {
     const rows = await this.prisma.job.groupBy({
       by: ['status'],
-      where: { userId, ...(sourceId ? { jobSourceId: sourceId } : {}) },
+      where: await this.filterWhere(userId, filters),
       _count: true,
     });
     return Object.fromEntries(rows.map((r) => [r.status, r._count]));
@@ -211,7 +250,21 @@ export class JobsService {
       select: DETAIL_SELECT,
     });
     if (!job) throw new NotFoundException('Job not found');
-    return job;
+    // The latest application to the same company through another job, if any.
+    const key = normalizeCompany(job.company);
+    const [applied, hidden] = await Promise.all([
+      applications(this.prisma, userId),
+      this.prisma.hiddenCompany.findUnique({ where: { userId_key: { userId, key } }, select: { id: true } }),
+    ]);
+    const prior = applied.find((a) => a.id !== id && a.key === key);
+    return {
+      ...job,
+      // Set when the user hid this job's company, so the job screen can offer "Show again".
+      hiddenCompanyId: hidden?.id ?? null,
+      previousApplication: prior
+        ? { id: prior.id, title: prior.title, status: prior.status, appliedAt: prior.appliedAt }
+        : null,
+    };
   }
 
   async update(userId: string, id: string, input: UpdateJobInput) {

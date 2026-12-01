@@ -1,6 +1,7 @@
 import type { JobListItem } from '../lib/types';
 
 export const job: JobListItem = {
+  appliedBefore: false,
   id: 'j1',
   title: 'Full Stack Software Engineer (MERN)',
   company: 'Septem Systems',

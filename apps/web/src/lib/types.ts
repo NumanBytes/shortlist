@@ -167,13 +167,32 @@ export interface JobListItem {
   isPartial: boolean; // from an alert email: only a summary until the description is pasted
   salary: string | null;
   match: { overallScore: number; commercialScore: number; verdict: Verdict } | null;
+  // Still to decide on, from a company the user has applied to through another job.
+  appliedBefore: boolean;
+}
+
+// The latest application to the same company through another job (docs/discovery.md §9.17).
+export interface PreviousApplication {
+  id: string;
+  title: string;
+  status: JobStatus;
+  appliedAt: string | null;
+}
+
+export interface HiddenCompany {
+  id: string;
+  name: string;
+  createdAt: string;
+  hiddenJobs: number; // undecided jobs it currently keeps out of the list
 }
 
 export type AnalysisStatus = 'PENDING' | 'DONE' | 'DEFERRED' | 'FAILED';
 export type Verdict = 'APPLY' | 'STRETCH' | 'SKIP';
 export type GapSeverity = 'BLOCKING' | 'MODERATE' | 'MINOR';
 
-export interface JobDetail extends Omit<JobListItem, 'match'> {
+export interface JobDetail extends Omit<JobListItem, 'match' | 'appliedBefore'> {
+  previousApplication: PreviousApplication | null;
+  hiddenCompanyId: string | null;
   rawJD: string;
   seniority: string | null;
   yearsRequired: number | null;

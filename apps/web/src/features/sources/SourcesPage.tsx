@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { PageHeader } from '../../layout/AppShell';
 import { CatalogBrowser } from './CatalogBrowser';
 import { GmailCard } from './GmailCard';
+import { HiddenCompanies } from './HiddenCompanies';
 import { useToast } from '../../components/Toast';
 import { Badge, Button, Card, IconButton, SectionLabel, Sheet, Skeleton, Switch, TextField } from '../../components/ui';
 import { providerLabel, timeAgo } from '../../lib/format';
@@ -408,6 +409,8 @@ export function SourcesPage() {
         </SectionLabel>
         <GmailCard />
       </section>
+
+      <HiddenCompanies />
     </main>
   );
 }

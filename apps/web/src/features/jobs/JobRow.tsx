@@ -1,10 +1,12 @@
-import { CheckCircle2, ExternalLink, Mail, Star, Undo2, X } from 'lucide-react';
+import { CheckCircle2, EyeOff, ExternalLink, History, Mail, Send, Star, Undo2, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { nameSharedRing } from '../../lib/navigation';
 import { useSearchParams } from 'react-router';
+import { MoreMenu, type MenuAction } from '../../components/MoreMenu';
 import { PushLink } from '../../components/PushLink';
+import { useHideCompanyAction } from '../../lib/hooks/useHideCompany';
 import { returningRows, useSwipeRow, type SwipeDir } from '../../lib/hooks/useSwipeRow';
 import { prettyLocation, sourceName, timeAgo } from '../../lib/format';
 import { jobKeys, useSetJobStatus } from '../../lib/queries';
@@ -29,6 +31,7 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
   const queryClient = useQueryClient();
   const ringRef = useRef<HTMLDivElement>(null);
   const toast = useToast();
+  const hideCompany = useHideCompanyAction();
   const location = prettyLocation(job.location);
   const href = `/jobs/${job.id}${params.size ? `?${params}` : ''}`;
   const interested = job.status === 'INTERESTED';
@@ -100,6 +103,31 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
   const busy = swipe.phase === 'exit' || swipe.phase === 'collapse';
   const press = (dir: SwipeDir, status: JobStatus) => swipe.commit(dir, () => move(status, dir));
 
+  // The "···" menu: what the row's own buttons and swipes don't cover. Keyboard and mouse
+  // users get every move without opening the job (docs/web-design.md §8.4.5).
+  const menu: MenuAction[] = [
+    ...(applied
+      ? []
+      : [
+          {
+            label: 'Mark as applied',
+            icon: <Send className="size-[18px]" />,
+            onSelect: () =>
+              void setStatus.mutateAsync({ id: job.id, status: 'APPLIED' }).then(() =>
+                toast({
+                  text: 'Marked as applied',
+                  action: { label: 'Undo', onClick: () => setStatus.mutate({ id: job.id, status: job.status }) },
+                }),
+              ),
+          },
+        ]),
+    {
+      label: `Hide ${job.company}`,
+      icon: <EyeOff className="size-[18px]" />,
+      onSelect: () => hideCompany(job.company),
+    },
+  ];
+
   const meta = [job.company, location, job.salary].filter(Boolean).join(' · ');
   return (
     <li ref={row} style={swipe.rowStyle} className="relative rounded-lg">
@@ -151,6 +179,11 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
                 </Badge>
               )}
               {/* From an alert email: scored from a summary only (docs/email-alerts.md §10.5). */}
+              {job.appliedBefore && (
+                <Badge tone="stretch">
+                  <History className="size-3" aria-hidden="true" /> Applied here before
+                </Badge>
+              )}
               {job.isPartial && (
                 <Badge>
                   <Mail className="size-3" aria-hidden="true" /> From alert
@@ -173,6 +206,7 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
             </time>
           </div>
           <div className="flex shrink-0 items-center">
+            <MoreMenu title={`${job.title} · ${job.company}`} actions={menu} />
             {job.sourceUrl && (
               // You apply on the original posting — Shortlist never submits for you.
               // rel="noopener" but not "noreferrer": aggregators ask for referral traffic.

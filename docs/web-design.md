@@ -296,6 +296,30 @@ PWA that is a blank screen with no address bar and no way back but force-quittin
   Query. The boundary only catches bugs that throw during render.
 
 
+### 8.4.5 Finding jobs faster (2026-12-01)
+
+Brought over from the builder's personal Job Radar, which grew out of Shortlist and kept what
+proved useful in daily use; only what suits any user came back (feature batch 1 of 4).
+- **One search box and one "Filter & sort" button** above the tabs, not rows of controls, so the
+  list stays the first thing on a phone. Search matches every word against title, company and
+  location (`?q=`), and waits 250 ms after typing before it changes the URL and the request.
+- **The sheet** (`JobFilters.tsx`) holds the sort (By day / Best match, moved out of the list
+  header), work mode, "Salary listed", and when the job was found (last 24 hours, 3, 7 or 30 days:
+  rolling windows, so no time zone is needed). Each choice applies at once behind the sheet; Done
+  only closes it, Clear all resets everything. The button shows how many filters are on.
+- **Every active filter is a pill** under the search, removable with its ✕. The verdict chips
+  stay where they were: they are the main way to read the list, not a filter you set once.
+- **Filters are server-side and shared with the tab counts** (`JobCountsQuerySchema` takes the
+  same fields), so a tab never shows a number its list can't show. All of it is in the URL
+  (`q`, `mode`, `salary`, `found`, `sort`), like the rest of the list state.
+- **Nothing matches** is its own empty state, with "Clear search and filters", never the
+  "You're all caught up" message.
+- **A "···" menu on every job row** (Mark as applied, Hide the company). Swipes and the row's
+  buttons stay; the menu gives keyboard and mouse users the same moves, and the less common ones.
+- **"Applied here before"** badge on a job still to decide on (New, Interested, Skipped) from a
+  company the user applied to through another job; the job screen names that application, its
+  stage and date, and links to it. Companies match by `normalizeCompany()`, as in dedupe.
+
 ### 8.6 UI audit against standard scales (2026-10-14)
 
 The user asked for a senior-designer pass over every screen, block and element, measured
