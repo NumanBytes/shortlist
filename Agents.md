@@ -240,14 +240,15 @@ PERSONAL + MAINTENANCE and ACADEMIC + PRODUCTION / MAINTENANCE.
 - Ownership: every query is scoped to the caller; another user's resource is a 404,
   never a 403 (a 403 would confirm the ID exists). Evidence ownership goes through its
   skill (`skill: { userId }`).
-- Verification in the web UI is never optimistic — "Verified" shows only after the server
-  confirms.
-- The Evidence screen's **Edit** (formerly "Reword") changes the wording, *where*
+- Verification in the web UI is never optimistic — "Confirmed" shows only after the server
+  says so. Users read **Confirm / Confirmed** for what the code calls verify/`isVerified`
+  (2026-12-01, [docs/web-design.md §8.4.8](docs/web-design.md)).
+- The Experience screen's **Edit** (formerly Evidence) (formerly "Reword") changes the wording, *where*
   (context) and *how deeply* (depth) of an item, sending only the fields that changed;
   saving says up front that it un-verifies the item. Context and depth are claims as much
   as the wording is — "PERSONAL" vs "COMMERCIAL" is the difference between a Projects
   line and an Experience bullet.
-- **Add a skill / add evidence (2026-10-04).** The Evidence screen has an **Add skill**
+- **Add a skill / add evidence (2026-10-04).** The Experience screen (formerly Evidence) has an **Add skill**
   form: a skill name and kind plus its first piece of evidence (what you did, where, how
   deeply, last used, optional role or project). A skill with no evidence can't be used for
   anything, so the two are added together. The evidence is validated *before* the skill is

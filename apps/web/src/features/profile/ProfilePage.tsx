@@ -1,7 +1,7 @@
 import { ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Segmented, Sheet, Skeleton } from '../../components/ui';
+import { useLocation, useNavigate } from 'react-router';
+import { Sheet, Skeleton } from '../../components/ui';
 import { pushNavigate } from '../../lib/navigation';
 import { useProfile } from '../../lib/queries';
 import type { PublicUser } from '../../lib/types';
@@ -9,10 +9,8 @@ import { Account } from './Account';
 import { Budget } from './Budget';
 import { PlanCard } from './PlanCard';
 import { ClockAndPaper } from './ClockAndPaper';
-import { EducationList, Projects, Roles } from './CareerLists';
-import { ImportFromResume, JobSearch } from './JobSearch';
+import { JobSearch } from './JobSearch';
 import { ContactForm } from './ContactForm';
-import { NeverClaimList } from './NeverClaimList';
 import { Notifications } from './Notifications';
 import { YourData } from './YourData';
 
@@ -24,28 +22,14 @@ const initialsOf = (name: string) =>
     .map((w) => w.charAt(0).toUpperCase())
     .join('') || '?';
 
-type Tab = 'career' | 'settings';
-
-// Profile (design board 6), in two parts (UI audit N2): Career is what resumes are built
-// from — the header, roles, projects, education, import and the never-claim list; Settings
-// is how Shortlist behaves — the job search, notifications, AI budget and account. The part
-// lives in the URL (`?tab=settings`). Personal details live only in the database — never in
-// committed files. The sections live in ./profile/.
+// Profile (design board 6): who you are — the name and contact details at the top of every
+// resume, with Edit — and how Shortlist behaves: the job search, notifications, plan, AI
+// budget, your data and the account. What resumes are built from (roles, projects, skills)
+// moved to Experience (docs/web-design.md §8.4.8). Personal details live only in the
+// database — never in committed files.
 export function ProfilePage() {
   const profile = useProfile();
   const [editing, setEditing] = useState(false);
-  const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get('tab') === 'settings' ? 'settings' : 'career';
-  const setTab = (t: Tab) =>
-    setParams(
-      (p) => {
-        if (t === 'settings') p.set('tab', t);
-        else p.delete('tab');
-        p.delete('open');
-        return p;
-      },
-      { replace: true },
-    );
   // Back returns to wherever Profile was opened from (UI audit N1); opened directly (a
   // bookmark, a fresh tab) there is no in-app history, so it goes to Jobs.
   const navigate = useNavigate();
@@ -61,50 +45,26 @@ export function ProfilePage() {
           <ChevronLeft className="size-6" /> {hasHistory ? 'Back' : 'Jobs'}
         </button>
         <h1 className="text-body font-semibold text-fg">Profile</h1>
-        {tab === 'career' && (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="min-h-11 justify-self-end px-1 text-body font-semibold text-accent-fg"
-          >
-            Edit
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="min-h-11 justify-self-end px-1 text-body font-semibold text-accent-fg"
+        >
+          Edit
+        </button>
       </nav>
 
-      <Segmented<Tab>
-        label="Profile section"
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'career', label: 'Career' },
-          { value: 'settings', label: 'Settings' },
-        ]}
-      />
-
-      {tab === 'career' ? (
-        <>
-          {profile.data ? <Identity profile={profile.data} /> : <Skeleton className="mx-auto h-40 w-64" />}
-          <Roles />
-          <Projects />
-          <EducationList />
-          <ImportFromResume />
-          <NeverClaimList />
-        </>
-      ) : (
-        <>
-          <JobSearch />
-          <Notifications />
-          <ClockAndPaper />
-          <PlanCard />
-          <Budget />
-          <YourData />
-          <Account />
-        </>
-      )}
+      {profile.data ? <Identity profile={profile.data} /> : <Skeleton className="mx-auto h-40 w-64" />}
+      <JobSearch />
+      <Notifications />
+      <ClockAndPaper />
+      <PlanCard />
+      <Budget />
+      <YourData />
+      <Account />
 
       {profile.data && (
-        <Sheet open={editing} onClose={() => setEditing(false)} title="Edit profile">
+        <Sheet open={editing} onClose={() => setEditing(false)} title="Edit your details">
           <ContactForm profile={profile.data} onDone={() => setEditing(false)} />
         </Sheet>
       )}
@@ -121,6 +81,7 @@ function Identity({ profile: p }: { profile: PublicUser }) {
       <p className="text-title font-bold tracking-[-0.01em] text-fg">{p.name}</p>
       {p.headline && <p className="text-body text-muted">{p.headline}</p>}
       <p className="text-footnote text-muted">{[p.location, p.email].filter(Boolean).join(' · ')}</p>
+      <p className="pt-1 text-caption text-muted">Shown at the top of your resumes.</p>
     </header>
   );
 }

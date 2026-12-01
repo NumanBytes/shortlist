@@ -154,7 +154,7 @@ export function TailoringProgress({ jobId, resume }: { jobId: string; resume: Jo
             aria-hidden="true"
             className="size-4 shrink-0 animate-spin rounded-full border-2 border-accent border-r-transparent"
           />
-          <span className="flex-1 font-semibold text-fg">Tailoring from your verified evidence</span>
+          <span className="flex-1 font-semibold text-fg">Tailoring from what you've confirmed</span>
           <span className="text-footnote text-muted tabular-nums">{time}</span>
         </span>
         {/* Indeterminate: it moves, but claims no percentage it doesn't know. */}
@@ -194,7 +194,7 @@ function Body({ job, resume }: { job: JobDetail; resume: JobResume }) {
         title={`Tailoring deferred: ${resume.error ?? ''}`}
       >
         It runs once there's budget again —{' '}
-        <Link to="/profile?tab=settings" className="font-medium text-accent-fg underline-offset-2 hover:underline">
+        <Link to="/profile" className="font-medium text-accent-fg underline-offset-2 hover:underline">
           change the monthly cap
         </Link>
         .
@@ -232,7 +232,7 @@ function Body({ job, resume }: { job: JobDetail; resume: JobResume }) {
             <p className="text-footnote text-muted">
               {resume.reused && current
                 ? `Reusing a resume you approved — ${Math.round((resume.overlap ?? 0) * 100)}% of this job's requirements.`
-                : `${bullets} bullets, each from your own verified words.`}
+                : `${bullets} bullets, each from your own confirmed words.`}
               {v.content.dropped.length > 0 && ` ${v.content.dropped.length} removed by the truthfulness checks.`}
             </p>
           </div>
@@ -314,7 +314,7 @@ function Body({ job, resume }: { job: JobDetail; resume: JobResume }) {
                   : 'Try again'}
             {resumesLeft !== null && <span className="font-normal opacity-80">· {resumesLeft} left</span>}
           </Button>
-          <p className="text-caption text-muted">Uses only your verified evidence. Takes about a minute.</p>
+          <p className="text-caption text-muted">Uses only what you've confirmed. Takes about a minute.</p>
         </div>
       ) : resume.needsDescription ? (
         <p className="text-muted">

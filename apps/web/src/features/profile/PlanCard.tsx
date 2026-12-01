@@ -1,6 +1,6 @@
 import { useAiUsage } from '../../lib/queries';
 import type { PlanUsage } from '../../lib/types';
-import { Group } from './ListGroup';
+import { Group } from '../../components/ListGroup';
 import { PlanBilling } from './PlanBilling';
 import { Meter } from '../../components/Meter';
 

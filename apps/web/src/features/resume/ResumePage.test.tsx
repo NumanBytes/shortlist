@@ -117,7 +117,7 @@ describe('ResumePage', () => {
     await userEvent.click(within(experience).getByRole('button', { name: /Built frontend features in React/ }));
     const sheet = screen.getByRole('dialog', { name: 'Bullet evidence' });
     expect(sheet).toHaveTextContent('“Used React to build frontend features.”');
-    expect(sheet).toHaveTextContent(/Commercial.*Production.*Verified/);
+    expect(sheet).toHaveTextContent(/Commercial.*Production.*Confirmed/);
   });
 
   it('the Read view reflows the resume at reading size, each bullet a full-width row', async () => {

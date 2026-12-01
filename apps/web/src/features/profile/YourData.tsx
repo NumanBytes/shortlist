@@ -7,7 +7,7 @@ import { Button, Sheet, TextField } from '../../components/ui';
 import { ApiError } from '../../lib/api';
 import { useBilling, useDeleteAccount, useExportAccount } from '../../lib/queries';
 import { useAuth } from '../auth/AuthProvider';
-import { Group, Row } from './ListGroup';
+import { Group, Row } from '../../components/ListGroup';
 
 // The user's data rights (docs/security.md §8.8): download everything, or delete everything.
 // Both work without asking anyone.

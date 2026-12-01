@@ -1,13 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { job } from '../../../test/fixtures';
-import type { JobDetail } from '../../../lib/types';
+import type { JobDetail, Skill } from '../../../lib/types';
 import { mockFetch, renderWithProviders } from '../../../test/render';
 import { JobDetailPage } from './JobDetailPage';
 
 const detail: JobDetail = {
   previousApplication: null,
   hiddenCompanyId: null,
+  unscoredSkillIds: [],
   ...job,
   rawJD: 'Build MERN apps.',
   seniority: 'MID',
@@ -25,7 +26,27 @@ const detail: JobDetail = {
   },
 };
 
-const open = (d: JobDetail) => {
+const graphql = (isVerified: boolean): Skill => ({
+  id: 's-gql',
+  name: 'graphQL',
+  category: 'TOOL',
+  evidence: [
+    {
+      id: 'e-gql',
+      skillId: 's-gql',
+      context: 'PERSONAL',
+      depth: 'WORKING',
+      whatIDid: 'Built a GraphQL API for a side project',
+      lastUsed: '2026-06-01T00:00:00.000Z',
+      workExperienceId: null,
+      projectId: null,
+      isVerified,
+      verifiedAt: null,
+    },
+  ],
+});
+
+const open = (d: JobDetail, skills: Skill[] = []) => {
   // The resume card asks for the job's resume; everything else gets the job.
   const noResume = {
     status: 'NONE',
@@ -37,7 +58,7 @@ const open = (d: JobDetail) => {
     sources: {},
     reuse: [],
   };
-  const fetchMock = mockFetch(d, (url) => (url.endsWith('/resume') ? noResume : d));
+  const fetchMock = mockFetch(d, (url) => (url.endsWith('/resume') ? noResume : url.endsWith('/skills') ? skills : d));
   renderWithProviders(<JobDetailPage />, { path: '/jobs/:jobId', route: '/jobs/j1' });
   return fetchMock;
 };
@@ -45,7 +66,7 @@ const open = (d: JobDetail) => {
 describe('JobDetailPage', () => {
   it('shows the score, why it fits, the gaps and risks, with the description collapsed', async () => {
     open(detail);
-    expect(await screen.findByText('A strong fit for your verified experience.')).toBeInTheDocument();
+    expect(await screen.findByText('A strong fit for your confirmed experience.')).toBeInTheDocument();
     expect(screen.getByText('React.js')).toBeInTheDocument();
     expect(screen.getByText('React')).toBeInTheDocument(); // the verified skill it maps to
     expect(screen.getByText('commercial production, CloudCard Inc.')).toBeInTheDocument();
@@ -53,6 +74,45 @@ describe('JobDetailPage', () => {
     expect(screen.getByText('related experience: REST APIs')).toBeInTheDocument();
     expect(screen.getByText(/Asks for 3\+ years/)).toBeInTheDocument();
     expect(screen.getByText('Build MERN apps.')).toHaveClass('line-clamp-4');
+  });
+
+  // A gap leads to what you can do about it (docs/web-design.md §8.4.8).
+  describe('gaps', () => {
+    it('with nothing said about the skill: add what you did, the sheet prefilled', async () => {
+      open(detail);
+      await userEvent.click(await screen.findByRole('button', { name: /Add what you did/ }));
+      expect(screen.getByRole('dialog', { name: 'What you did with GraphQL' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Skill')).toHaveValue('GraphQL');
+    });
+
+    it('with an unconfirmed item, however spelled: confirm it without leaving the job', async () => {
+      const fetchMock = open(detail, [graphql(false)]);
+      await userEvent.click(await screen.findByRole('button', { name: 'Confirm what you have (1)' }));
+      const sheet = screen.getByRole('dialog', { name: 'What you did with graphQL' });
+      expect(sheet).toHaveTextContent('Built a GraphQL API for a side project');
+      await userEvent.click(screen.getByRole('button', { name: /^Confirm$/ }));
+      await waitFor(() =>
+        expect(
+          fetchMock.mock.calls.some(([url, init]) => url.endsWith('/evidence/e-gql/verify') && init?.method === 'POST'),
+        ).toBe(true),
+      );
+    });
+
+    it('confirmed since the job was scored: score again', async () => {
+      const fetchMock = open({ ...detail, unscoredSkillIds: ['s-gql'] }, [graphql(true)]);
+      expect(await screen.findByText('Confirmed since this job was scored.')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: /Score again/ }));
+      await waitFor(() =>
+        expect(
+          fetchMock.mock.calls.some(([url, init]) => url.endsWith('/jobs/j1/analyze') && init?.method === 'POST'),
+        ).toBe(true),
+      );
+    });
+
+    it('confirmed, scored, and still a gap: add more', async () => {
+      open(detail, [graphql(true)]);
+      expect(await screen.findByRole('button', { name: /Add more about it/ })).toBeInTheDocument();
+    });
   });
 
   // UI audit D6: a bad link reads as a missing job, not the API's validator message.

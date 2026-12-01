@@ -51,6 +51,7 @@ import type {
   Project,
   RunNowResult,
   Skill,
+  SkillGapSummary,
   WorkExperience,
   GmailStatus,
   JobResume,
@@ -61,11 +62,15 @@ import type {
 
 export const keys = {
   skills: ['skills'] as const,
+  skillGaps: ['skill-gaps'] as const,
   workExperiences: ['work-experiences'] as const,
   projects: ['projects'] as const,
 };
 
 export const useSkills = () => useQuery({ queryKey: keys.skills, queryFn: () => api<Skill[]>('/skills') });
+
+export const useSkillGaps = () =>
+  useQuery({ queryKey: keys.skillGaps, queryFn: () => api<SkillGapSummary[]>('/skill-gaps') });
 
 export const useWorkExperiences = () =>
   useQuery({ queryKey: keys.workExperiences, queryFn: () => api<WorkExperience[]>('/work-experiences') });
@@ -82,11 +87,21 @@ function patchEvidence(skills: Skill[] | undefined, updated: Evidence): Skill[] 
 // Every evidence mutation returns the updated row, so the cache is patched with the
 // server's answer rather than refetching the whole list. Verification is deliberately
 // NOT optimistic: the UI only shows "verified" once the server has recorded it.
+// What a change to the user's skills makes out of date besides the skills list: the skills
+// their jobs ask for, and a job's "confirmed since it was scored" (docs/web-design.md §8.4.8).
+function invalidateSkillViews(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: keys.skillGaps });
+  void queryClient.invalidateQueries({ queryKey: jobKeys.all });
+}
+
 function useEvidenceMutation<V>(request: (vars: V) => Promise<Evidence>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
-    onSuccess: (updated) => queryClient.setQueryData<Skill[]>(keys.skills, (s) => patchEvidence(s, updated)),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<Skill[]>(keys.skills, (s) => patchEvidence(s, updated));
+      invalidateSkillViews(queryClient);
+    },
   });
 }
 
@@ -110,7 +125,10 @@ export function useCreateEvidence() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CreateSkillEvidenceInput) => api<Evidence>('/evidence', { method: 'POST', body }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.skills }),
+    onSuccess: () => {
+      invalidateSkillViews(queryClient);
+      return queryClient.invalidateQueries({ queryKey: keys.skills });
+    },
   });
 }
 

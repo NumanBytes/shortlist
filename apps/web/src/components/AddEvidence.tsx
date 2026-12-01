@@ -7,7 +7,7 @@ import {
 } from '@shortlist/shared';
 import { ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { ApiError } from '../../lib/api';
+import { ApiError } from '../lib/api';
 import {
   useCreateEvidence,
   useCreateSkill,
@@ -15,9 +15,9 @@ import {
   useSkills,
   useUpdateEvidence,
   useWorkExperiences,
-} from '../../lib/queries';
-import type { Evidence, Skill } from '../../lib/types';
-import { Button, INPUT, Segmented, Sheet } from '../../components/ui';
+} from '../lib/queries';
+import type { Evidence, Skill } from '../lib/types';
+import { Button, INPUT, Segmented, Sheet } from './ui';
 
 // Plain-language meaning of each level — these decide where a claim may appear (Agents.md §6.1).
 export const CONTEXTS = [
@@ -63,7 +63,7 @@ const splitLink = (link: string) => {
 };
 
 export type EvidenceSheetMode =
-  | { kind: 'new-skill' }
+  | { kind: 'new-skill'; name?: string } // name: prefilled from a job's gap
   | { kind: 'add'; skill: Pick<Skill, 'id' | 'name'> }
   | { kind: 'edit'; evidence: Evidence; skillName: string };
 
@@ -86,10 +86,12 @@ export function EvidenceSheet({
       onClose={onClose}
       title={
         mode?.kind === 'edit'
-          ? 'Edit evidence'
+          ? 'Edit what you did'
           : mode?.kind === 'add'
-            ? `Add evidence for ${mode.skill.name}`
-            : 'Add skill'
+            ? `What you did with ${mode.skill.name}`
+            : mode?.name
+              ? `What you did with ${mode.name}`
+              : 'Add skill'
       }
     >
       {mode && (
@@ -120,7 +122,7 @@ function EvidenceForm({
   const createEvidence = useCreateEvidence();
   const update = useUpdateEvidence();
   const editing = mode.kind === 'edit' ? mode.evidence : null;
-  const [name, setName] = useState('');
+  const [name, setName] = useState(mode.kind === 'new-skill' ? (mode.name ?? '') : '');
   const [category, setCategory] = useState<Skill['category']>('FRAMEWORK');
   const [draft, setDraft] = useState<Draft>(() =>
     editing
@@ -140,7 +142,7 @@ function EvidenceForm({
     mode.kind === 'new-skill'
       ? (skills.data ?? []).find((s) => s.name.trim().toLowerCase() === name.trim().toLowerCase())
       : undefined;
-  const title = mode.kind === 'edit' ? 'Edit evidence' : mode.kind === 'add' ? mode.skill.name : 'Add skill';
+  const title = mode.kind === 'edit' ? 'Edit what you did' : mode.kind === 'add' ? mode.skill.name : 'Add skill';
 
   const createBody = (skillId: string) =>
     CreateSkillEvidenceSchema.safeParse({
@@ -225,15 +227,13 @@ function EvidenceForm({
             </select>
           </div>
           {existing && (
-            <p className="col-span-2 text-caption text-muted">
-              You already have {existing.name} — this adds evidence to it.
-            </p>
+            <p className="col-span-2 text-caption text-muted">You already have {existing.name} — this adds to it.</p>
           )}
         </div>
       )}
 
       {mode.kind === 'new-skill' && (
-        <p className="pt-1 text-caption font-semibold tracking-[0.06em] text-muted uppercase">First evidence</p>
+        <p className="pt-1 text-caption font-semibold tracking-[0.06em] text-muted uppercase">What you did with it</p>
       )}
 
       <div className="space-y-1.5">
@@ -270,7 +270,8 @@ function EvidenceForm({
         <p className="px-1 text-caption text-muted">{DEPTHS.find((d) => d.value === draft.depth)?.hint}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      {/* Stacked on narrow phones: side by side, the month field cut its year off (§8.4.8). */}
+      <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
         <div className="space-y-1.5">
           <label htmlFor="ev-link" className={FIELD_LABEL}>
             Role or project
@@ -322,18 +323,18 @@ function EvidenceForm({
         <p>
           {editing ? (
             <>
-              Saving changes makes it <b className="font-semibold">Unverified</b> again — you'll confirm it once more.
+              Saving changes makes it <b className="font-semibold">unconfirmed</b> again — you'll confirm it once more.
             </>
           ) : (
             <>
-              Saved as <b className="font-semibold">Unverified</b>. Resumes won't use it until you tap Verify.
+              Saved <b className="font-semibold">unconfirmed</b>. Scores and resumes won't use it until you tap Confirm.
             </>
           )}
         </p>
       </div>
       {error && <p className="text-footnote text-danger-fg">{error}</p>}
       <Button type="submit" size="lg" className="w-full" disabled={busy}>
-        {editing ? 'Save changes' : 'Save evidence'}
+        {editing ? 'Save changes' : 'Save'}
       </Button>
     </form>
   );

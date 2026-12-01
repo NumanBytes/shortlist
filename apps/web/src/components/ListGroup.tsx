@@ -1,6 +1,6 @@
 import { ChevronRight, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { SectionLabel } from '../../components/ui';
+import { SectionLabel } from './ui';
 
 // A grouped list in a card (design board 6): icon tile, title, subtitle, optional chevron.
 export function Row({

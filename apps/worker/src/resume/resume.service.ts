@@ -132,7 +132,7 @@ export class ResumeService {
     const readAt = new Date();
     const material = await this.material(job.userId);
     if (material.evidence.length === 0)
-      return { status: 'FAILED', reason: 'No verified evidence yet — verify your skills first' };
+      return { status: 'FAILED', reason: 'Nothing confirmed yet — confirm what you did in Experience first' };
 
     const prompt = buildResumePrompt({ job, requirements: job.requirements, ...material });
     let result;

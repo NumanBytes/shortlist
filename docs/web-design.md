@@ -351,9 +351,9 @@ every screen was walked through with a realistic throwaway account. Fixed:
   "Add sources".
 - A strength that doesn't split into requirement and skill no longer draws an empty badge.
 
-Left for batch 3 (gaps into evidence): a gap for a skill the user already has unverified evidence
-for still says "Have experience here? Add evidence" and links to the whole Evidence screen; it
-should offer to verify that evidence, and Evidence should say which jobs each skill would help.
+Left for batch 3 (gaps into evidence) and done there ([§8.4.8](#848-experience-and-gaps-into-evidence-batch-3-2026-12-01)):
+a gap now offers to confirm the user's unconfirmed evidence for the skill, or to add it, and
+Experience says which jobs each skill would help.
 
 ### 8.4.6 Applications (2026-12-01)
 
@@ -423,6 +423,47 @@ ellipsised. 320px phones are rare, and the source is repeated on the job's scree
 Checked and fine at every width: Jobs (tabs, filter sheet, rows), the job screen's content
 above the bar, Evidence, Sources, Profile, the welcome page and the public pages. Tablet (768)
 gets the top bar and a single column; the split starts at `lg`.
+
+### 8.4.8 Experience, and gaps into evidence (batch 3, 2026-12-01)
+
+Asked whether a general user needs the Evidence tab, the answer was: they need what it holds,
+not a tab by that name. Evidence is what every score and resume is built from, but "evidence"
+is our word, not a job seeker's; the same subject was split between Evidence (skills and what
+you did) and Profile → Career (roles, projects, education, the import, the never-claim list,
+behind the avatar); and it was a daily tab for occasional work. The user chose to merge.
+
+- **One Experience tab** (`/experience`, `features/experience/`, badge = items to confirm) in
+  place of Evidence, in this order: the confirm progress card; **Skills your jobs ask for**;
+  **What you did, by skill** (the old Evidence groups, "Add skill" inline in its heading: the
+  floating button covered the first item's Confirm on a phone); Roles, Projects, Education;
+  Add from a resume; Never on my resume. `/evidence` redirects there keeping its query
+  (`?edit=<id>` from a resume bullet still opens that item).
+- **Profile is who you are and how Shortlist behaves:** the name and contact details shown at
+  the top of resumes (with Edit), then the settings. No Career/Settings switch any more;
+  `/profile?tab=settings` links became `/profile`.
+- **"Confirm", not "Verify", in everything users read** (buttons, badges, sheets, the import,
+  the terms, the worker's "Nothing confirmed yet" deferrals, a resume's "no longer confirmed").
+  Code, API paths and columns keep `verify`/`isVerified` (Agents.md §6.3 is unchanged: only the
+  dedicated action sets it).
+- **Skills your jobs ask for** (`GET /skill-gaps`, `SkillGapsService`): the `SkillGap` rows of
+  the user's New and Interested jobs (hidden companies left out), grouped by `skillKey()`
+  ([docs/career-data.md §7.7](career-data.md)), most-asked first, each with up to five of its
+  jobs (best match first) and the user's own skill of that name with its confirmed and
+  unconfirmed counts. A row offers one next step: **Confirm N** (opens and scrolls to that
+  skill's group) or **Add** (the sheet, prefilled with the skill). Skills the user has
+  confirmed are left out: they count once their jobs are scored again. A skill group whose
+  items are unconfirmed says "Asked for by N of your jobs".
+- **A gap on a job leads to the fix, on the job** (`GapAction`): nothing said about the skill →
+  **Add what you did** (prefilled sheet; saving opens the confirm sheet next, because new items
+  are always saved unconfirmed); unconfirmed items → **Confirm what you have (N)** (a sheet of
+  the items with Confirm and Edit); confirmed since the job was scored → **Score again** (one of
+  the plan's jobs scored; `JobDetail.unscoredSkillIds`, the same test `analyze()` uses to allow
+  a re-analysis); confirmed and still a gap → **Add more about it**. The card's footer links to
+  Experience: "See the skills all your jobs ask for".
+- **Which evidence a bullet came from** was already on the resume (tap a bullet: the items, in
+  your words, with "Edit what you did"); only its wording changed.
+- The evidence sheet and item moved to `components/` (Jobs uses them too); the role/last-used
+  fields stack below 420px (the month field cut its year off).
 
 ### 8.6 UI audit against standard scales (2026-10-14)
 

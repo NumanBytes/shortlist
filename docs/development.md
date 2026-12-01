@@ -70,9 +70,11 @@ env with Zod at startup and refuses to start on bad config. Secrets are never co
 Group code by feature; keep only what several features share in common folders.
 
 - **Web (`apps/web/src/`):** `features/<area>/` holds an area's page, the components only
-  it uses, and their tests — `auth`, `jobs` (with `job-detail/`), `evidence` (the review
-  screen), `profile`, `resume`, `sources`. `components/` holds only what more than one area
-  uses (`ui.tsx`, `Toast`, `Logo`, `PushLink`, `MoreMenu`, `ScoreRing`, `VerdictBadge`);
+  it uses, and their tests — `auth`, `jobs` (with `job-detail/`), `applications`, `experience` (skills
+  and what you did, roles, projects, education, the import), `profile` (contact details and
+  settings), `resume`, `sources`. `components/` holds only what more than one area uses
+  (`ui.tsx`, `Toast`, `Logo`, `PushLink`, `MoreMenu`, `ScoreRing`, `VerdictBadge`, `ListGroup`,
+  the evidence sheet and item);
   `layout/` the app frame (`AppShell`, `InstallPrompt`); `lib/` the API client, queries,
   types and helpers, with React hooks in `lib/hooks/`; `test/` the test helpers. A
   component that a second area starts using moves to `components/`. A feature may import

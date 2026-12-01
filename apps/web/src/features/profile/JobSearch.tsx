@@ -1,30 +1,12 @@
-import { FileUp, SlidersHorizontal } from 'lucide-react';
-import { useSearchParams } from 'react-router';
+import { SlidersHorizontal } from 'lucide-react';
+import { Group, Row } from '../../components/ListGroup';
 import { Sheet } from '../../components/ui';
+import { useOpenSheet } from '../../lib/hooks/useOpenSheet';
 import { usePreferences } from '../../lib/queries';
-import { Group, Row } from './ListGroup';
-import { ResumeImport } from './ResumeImport';
 import { SearchSettingsForm } from './SearchSettingsForm';
 
-// Which sheet is open lives in the URL (`?open=import`), so Evidence's empty state can link
-// straight to the import (UI audit G12).
-function useOpenSheet(name: 'search' | 'import') {
-  const [params, setParams] = useSearchParams();
-  const set = (on: boolean) =>
-    setParams(
-      (p) => {
-        if (on) p.set('open', name);
-        else p.delete('open');
-        return p;
-      },
-      { replace: true },
-    );
-  return [params.get('open') === name, set] as const;
-}
-
-// What the user is looking for and adding career data from a resume — the two onboarding
-// steps, kept reachable after it (docs/discovery.md §9.13, docs/career-data.md §7.6). The
-// search is a setting; the import adds to Career.
+// What the user is looking for — an onboarding step kept reachable after it as a setting
+// (docs/discovery.md §9.13).
 export function JobSearch() {
   const prefs = usePreferences();
   const [open, setOpen] = useOpenSheet('search');
@@ -39,23 +21,6 @@ export function JobSearch() {
       />
       <Sheet open={open} onClose={() => setOpen(false)} title="What I'm looking for">
         {open && p && <SearchSettingsForm initial={p} onDone={() => setOpen(false)} />}
-      </Sheet>
-    </Group>
-  );
-}
-
-export function ImportFromResume() {
-  const [open, setOpen] = useOpenSheet('import');
-  return (
-    <Group label="Add from a resume">
-      <Row
-        icon={<FileUp className="size-[18px]" />}
-        title="Import from my resume"
-        sub="Adds roles, projects and skills — unverified"
-        onClick={() => setOpen(true)}
-      />
-      <Sheet open={open} onClose={() => setOpen(false)} title="Import from my resume">
-        {open && <ResumeImport />}
       </Sheet>
     </Group>
   );

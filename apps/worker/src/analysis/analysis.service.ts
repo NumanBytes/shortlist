@@ -64,7 +64,8 @@ export class AnalysisService {
 
     // Truthfulness boundary: only VERIFIED evidence ever reaches the model (§6.2).
     const skills = await this.verifiedSkills(job.userId);
-    if (skills.length === 0) return this.defer(jobId, 'No verified evidence yet — verify your skills first');
+    if (skills.length === 0)
+      return this.defer(jobId, 'Nothing confirmed yet — confirm what you did in Experience first');
 
     const prompt = buildAnalysisPrompt(job, skills);
     let result;

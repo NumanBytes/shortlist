@@ -2,7 +2,7 @@ import { ChevronRight, LogOut, Mail, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { useGmail, useProfile } from '../../lib/queries';
-import { Group } from './ListGroup';
+import { Group } from '../../components/ListGroup';
 
 // Gmail connection (managed on Sources), the admin's account list, and sign-out.
 export function Account() {

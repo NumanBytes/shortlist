@@ -42,7 +42,7 @@ describe('AppShell navigation', () => {
     renderWithProviders(<AppShell />, { path: '*', route: '/jobs/j1?tab=interested' });
     // On the job, Jobs leads to the list (keeping its tab).
     expect(screen.getAllByRole('link', { name: 'Jobs' })[0]).toHaveAttribute('href', '/?tab=interested');
-    await userEvent.click(screen.getAllByRole('link', { name: 'Evidence' })[0]!);
+    await userEvent.click(screen.getAllByRole('link', { name: 'Experience' })[0]!);
     expect(screen.getAllByRole('link', { name: 'Jobs' })[0]).toHaveAttribute('href', '/jobs/j1?tab=interested');
   });
 
@@ -52,7 +52,7 @@ describe('AppShell navigation', () => {
         ? [{ jobId: 'j9', title: 'Full Stack Engineer', company: 'Kwanso', queuedAt: new Date().toISOString() }]
         : [],
     );
-    renderWithProviders(<AppShell />, { path: '*', route: '/evidence' });
+    renderWithProviders(<AppShell />, { path: '*', route: '/experience' });
     const bar = await screen.findByRole('link', { name: /Tailoring resume/ });
     expect(bar).toHaveAttribute('href', '/jobs/j9');
     expect(bar).toHaveTextContent('Kwanso');

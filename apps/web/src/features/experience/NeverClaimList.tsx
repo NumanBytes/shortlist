@@ -6,7 +6,7 @@ import { Button, IconButton, Sheet, Switch, TextField } from '../../components/u
 import { ApiError } from '../../lib/api';
 import type { NeverClaim } from '../../lib/types';
 import { useAddNeverClaim, useNeverClaims, useRemoveNeverClaim } from '../../lib/queries';
-import { AddRow, Group, Row } from './ListGroup';
+import { AddRow, Group, Row } from '../../components/ListGroup';
 
 // Terms a tailored resume must never contain — the user's own known false claims
 // (docs/resume.md §13.8). Tailoring refuses any bullet that mentions one.

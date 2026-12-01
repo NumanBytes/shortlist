@@ -22,20 +22,20 @@ import { Gaps, Risks, Strengths } from './MatchSections';
 import { ActionBar, StatusLine } from './StatusControls';
 import { useBottomInset } from '../../../lib/hooks/useBottomInset';
 
-// "4 of 5 required skills backed by verified evidence" (design board 2): a fact from the
+// "4 of 5 required skills backed by what you've confirmed" (design board 2): a fact from the
 // analysis, not an adjective. Falls back to the verdict's meaning when the posting names
 // no required skills.
 function fitSummary(job: JobDetail): string {
   const required = job.requirements.filter((r) => r.importance === 'REQUIRED');
   if (required.length === 0) return VERDICT_SENTENCE[job.match!.verdict];
   const backed = required.filter((r) => r.matchedSkillIds.length > 0).length;
-  return `${backed} of ${required.length} required skills backed by verified evidence`;
+  return `${backed} of ${required.length} required skills backed by what you've confirmed`;
 }
 
 const VERDICT_SENTENCE = {
-  APPLY: 'A strong fit for your verified experience.',
+  APPLY: 'A strong fit for your confirmed experience.',
   STRETCH: 'Within reach, with gaps worth knowing before you apply.',
-  SKIP: 'A weak fit for your verified experience.',
+  SKIP: 'A weak fit for your confirmed experience.',
 } as const;
 
 export function Detail({ job }: { job: JobDetail }) {
@@ -65,7 +65,7 @@ export function Detail({ job }: { job: JobDetail }) {
           <AnalysisState job={job} />
         )}
         {job.analysisStatus === 'PENDING' && m && (
-          <p className="text-caption text-muted">Re-scoring with your newly verified skills…</p>
+          <p className="text-caption text-muted">Re-scoring with your newly confirmed skills…</p>
         )}
         <div>
           <h1 className="text-title font-bold tracking-[-0.02em] text-fg">{job.title}</h1>
@@ -121,7 +121,7 @@ export function Detail({ job }: { job: JobDetail }) {
       {m && (
         <>
           <Strengths strengths={m.strengths} />
-          <Gaps gaps={m.gaps} />
+          <Gaps gaps={m.gaps} job={job} />
           <Risks risks={m.risks} />
         </>
       )}

@@ -82,7 +82,7 @@ export function ResumeImport() {
           className={`${INPUT} py-3 leading-snug`}
         />
         <p className="text-footnote text-muted">
-          Only this text is sent. Everything found is added <strong>unverified</strong> — you confirm each item before
+          Only this text is sent. Everything found is added <strong>unconfirmed</strong> — you confirm each item before
           it can appear on a resume.
         </p>
       </div>
@@ -120,15 +120,15 @@ function LastImport({ run }: { run: NonNullable<ReturnType<typeof useLatestImpor
   return (
     <div className="space-y-2 rounded-md bg-apply-bg p-3.5">
       <p className="flex items-center gap-2 font-semibold text-fg">
-        <CheckCircle2 className="size-4 text-apply" aria-hidden="true" /> Imported — all unverified
+        <CheckCircle2 className="size-4 text-apply" aria-hidden="true" /> Imported — confirm each item next
       </p>
       {c && (
         <p className="text-footnote text-fg">
           {c.roles} roles, {c.projects} projects, {c.skills} skills and {c.evidence} items added.
         </p>
       )}
-      <Link to="/evidence" className={`${buttonStyles('primary', 'sm')} w-full`}>
-        Review them in Evidence
+      <Link to="/experience" className={`${buttonStyles('primary', 'sm')} w-full`}>
+        Confirm them in Experience
       </Link>
       {dropped.length > 0 && (
         <div>

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Evidence } from '../../lib/types';
+import type { Evidence } from '../lib/types';
 import { EvidenceItem } from './EvidenceItem';
 
 const evidence: Evidence = {
@@ -48,13 +48,13 @@ describe('EvidenceItem', () => {
     expect(screen.getByText('Commercial')).toBeInTheDocument();
     expect(screen.getByText('Production')).toBeInTheDocument();
     expect(screen.getByText(/Frontend Developer, CloudCard Inc\./)).toBeInTheDocument();
-    expect(screen.getByText('Unverified')).toBeInTheDocument();
+    expect(screen.getByText('Not confirmed')).toBeInTheDocument();
   });
 
   it('verify calls the dedicated verify endpoint — never a PATCH with isVerified', async () => {
     const fetch = mockFetch({ ...evidence, isVerified: true });
     renderItem();
-    await userEvent.click(screen.getByRole('button', { name: /Verify/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Confirm/ }));
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/v1/evidence/e1/verify');
@@ -62,10 +62,10 @@ describe('EvidenceItem', () => {
     expect(init.body).toBeUndefined();
   });
 
-  it('a verified item offers Unverify; Edit opens the editor', async () => {
+  it('a confirmed item offers Unconfirm; Edit opens the editor', async () => {
     const onEdit = renderItem({ ...evidence, isVerified: true });
-    expect(screen.getByText('Verified')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Unverify' })).toBeInTheDocument();
+    expect(screen.getByText('Confirmed')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Unconfirm' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(onEdit).toHaveBeenCalled();
   });

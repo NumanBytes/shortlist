@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Evidence, Skill } from '../../lib/types';
-import { mockFetch, renderWithProviders } from '../../test/render';
+import type { Evidence, Skill } from '../lib/types';
+import { mockFetch, renderWithProviders } from '../test/render';
 import { EvidenceSheet, type EvidenceSheetMode } from './AddEvidence';
 
 const react: Skill = { id: '11111111-1111-4111-8111-111111111111', name: 'React', category: 'FRAMEWORK', evidence: [] };
@@ -53,7 +53,7 @@ describe('EvidenceSheet', { timeout: 20_000 }, () => {
     await userEvent.selectOptions(screen.getByLabelText('Kind'), 'TOOL');
     await userEvent.type(screen.getByLabelText(/What did you do/), 'Wrote Dockerfiles.');
     await userEvent.click(screen.getByRole('button', { name: 'Personal' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Save evidence' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(saved).toHaveBeenCalled());
     const [skill, evidence] = sent(fetchMock, 'POST');
@@ -69,7 +69,7 @@ describe('EvidenceSheet', { timeout: 20_000 }, () => {
     await userEvent.type(screen.getByLabelText('Skill'), 'react');
     expect(await screen.findByText(/You already have React/)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/What did you do/), 'Built the dashboard.');
-    await userEvent.click(screen.getByRole('button', { name: 'Save evidence' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(sent(fetchMock, 'POST')).toHaveLength(1));
     expect(sent(fetchMock, 'POST')[0]).toMatchObject({ url: '/api/v1/evidence', body: { skillId: react.id } });
   });
@@ -78,7 +78,7 @@ describe('EvidenceSheet', { timeout: 20_000 }, () => {
     const fetchMock = api();
     sheet({ kind: 'new-skill' });
     await userEvent.type(screen.getByLabelText('Skill'), 'Docker');
-    await userEvent.click(screen.getByRole('button', { name: 'Save evidence' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText(/required/i)).toBeInTheDocument();
     expect(sent(fetchMock, 'POST')).toHaveLength(0);
   });
@@ -86,7 +86,7 @@ describe('EvidenceSheet', { timeout: 20_000 }, () => {
   it('edits only what changed, and warns that it un-verifies the item', async () => {
     const fetchMock = api();
     const saved = sheet({ kind: 'edit', evidence: item, skillName: 'React' });
-    expect(screen.getByText(/Saving changes makes it/)).toHaveTextContent(/Unverified again/);
+    expect(screen.getByText(/Saving changes makes it/)).toHaveTextContent(/unconfirmed again/);
     await userEvent.click(screen.getByRole('button', { name: 'Working' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(saved).toHaveBeenCalled());

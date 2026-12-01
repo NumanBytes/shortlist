@@ -13,7 +13,7 @@ import {
   useSaveNotificationSettings,
   useSendTestNotification,
 } from '../../lib/queries';
-import { Group, Row } from './ListGroup';
+import { Group, Row } from '../../components/ListGroup';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`;

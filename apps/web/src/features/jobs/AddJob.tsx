@@ -77,7 +77,7 @@ function AddJobForm({ onDone }: { onDone: () => void }) {
   return (
     <form noValidate onSubmit={submit} className="space-y-3">
       <p className="text-footnote text-muted">
-        For a job Shortlist didn't find. It's scored against your verified skills, then you can tailor a resume.
+        For a job Shortlist didn't find. It's scored against your confirmed skills, then you can tailor a resume.
       </p>
       <TextField id="add-title" label="Job title" value={v.title} onChange={set('title')} error={errors.title} />
       <TextField id="add-company" label="Company" value={v.company} onChange={set('company')} error={errors.company} />

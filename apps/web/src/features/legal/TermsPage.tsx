@@ -38,8 +38,8 @@ export function TermsPage() {
           <H2>Your career information and AI output</H2>
           <List>
             <li>
-              What you enter about your work, projects and skills must be true. Shortlist only uses skills you mark as
-              verified, but it can&apos;t check them against the real world: you can.
+              What you enter about your work, projects and skills must be true. Shortlist only uses what you mark as
+              confirmed, but it can&apos;t check it against the real world: you can.
             </li>
             <li>
               Scores, summaries and tailored resumes are written with the help of AI models. They can be wrong. Read

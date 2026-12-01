@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Button, Card, Skeleton, buttonStyles } from '../../components/ui';
 import { PushLink } from '../../components/PushLink';
 import { useAddRemoteBoards, useCatalog, useFollowPlaces, useLatestImport, usePreferences } from '../../lib/queries';
-import { ResumeImport } from '../profile/ResumeImport';
+import { ResumeImport } from '../experience/ResumeImport';
 import { SearchSettingsForm } from '../profile/SearchSettingsForm';
 
 const STEPS = ['resume', 'search', 'sources'] as const;

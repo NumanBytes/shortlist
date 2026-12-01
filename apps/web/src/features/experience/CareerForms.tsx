@@ -31,7 +31,7 @@ function ClaimNote({ what }: { what: string }) {
   return (
     <p className="flex gap-2 rounded-md bg-stretch-bg px-3 py-2.5 text-footnote text-fg">
       <ShieldAlert className="mt-px size-4 shrink-0 text-stretch-fg" aria-hidden="true" />
-      <span>Changing {what} makes the evidence linked to it unverified — you'll confirm it again.</span>
+      <span>Changing {what} makes what you did there unconfirmed — you'll confirm it again.</span>
     </p>
   );
 }
@@ -180,7 +180,7 @@ export function RoleForm({ role, onDone }: { role?: WorkExperience; onDone: () =
         <DeleteButton
           label="role"
           busy={remove.isPending}
-          warning="Delete this role? Its evidence stays in Evidence but becomes unverified, and its projects become personal ones."
+          warning="Delete this role? What you did there stays in Experience but becomes unconfirmed, and its projects become personal ones."
           onDelete={() => remove.mutate(role.id, { onSuccess: onDone, onError: (err) => setError(apiMessage(err)) })}
         />
       )}
@@ -345,7 +345,7 @@ export function ProjectForm({ project, onDone }: { project?: Project; onDone: ()
         <DeleteButton
           label="project"
           busy={remove.isPending}
-          warning="Delete this project? Its evidence stays in Evidence but becomes unverified."
+          warning="Delete this project? What you did there stays in Experience but becomes unconfirmed."
           onDelete={() => remove.mutate(project.id, { onSuccess: onDone, onError: (err) => setError(apiMessage(err)) })}
         />
       )}

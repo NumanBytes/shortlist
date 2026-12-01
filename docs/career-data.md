@@ -155,3 +155,11 @@ first onboarding step, [docs/discovery.md §9.13](discovery.md)) lets any user s
   it still fails, the import is marked FAILED rather than retried, since a retry would pay for
   the model call again.
 
+### 7.7 Matching skill names (2026-12-01)
+
+A job's requirement and the user's skill are often spelled differently ("Node.js" / "NodeJS" /
+"node js"). Wherever Shortlist matches a job's gap to the user's skill (Skills your jobs ask for,
+a gap's "Confirm what you have"), it compares `skillKey()` (`packages/shared/src/skill.schema.ts`):
+lowercase, letters and digits only, with `+` and `#` kept so C, C++ and C# stay apart. It's for
+matching only; names are stored and shown as written. The model's own mapping of requirements
+to skills (by ref, [docs/ai-scoring.md §12](ai-scoring.md)) doesn't use it.

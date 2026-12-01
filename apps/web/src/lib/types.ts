@@ -200,6 +200,8 @@ export type GapSeverity = 'BLOCKING' | 'MODERATE' | 'MINOR';
 export interface JobDetail extends Omit<JobListItem, 'match' | 'appliedBefore'> {
   previousApplication: PreviousApplication | null;
   hiddenCompanyId: string | null;
+  // Skills confirmed since the job was scored: "Score again" would count them.
+  unscoredSkillIds: string[];
   rawJD: string;
   seniority: string | null;
   yearsRequired: number | null;
@@ -432,4 +434,15 @@ export interface LegalInfo {
   payments: boolean; // this server takes payments (Paddle)
   gmail: boolean; // this server can connect Gmail
   email: boolean; // this server sends account emails
+}
+
+// A skill missing from the user's open jobs (GET /skill-gaps), joined to their own skill.
+export interface SkillGapSummary {
+  name: string;
+  jobCount: number;
+  blocking: number;
+  jobs: { id: string; title: string; company: string }[];
+  skillId: string | null;
+  confirmed: number;
+  unconfirmed: number;
 }
