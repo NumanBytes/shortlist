@@ -1,6 +1,7 @@
 import { AlertTriangle, CircleAlert, CircleCheck, CornerDownRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { GapAction } from './GapAction';
 import { Badge, type Tone } from '../../../components/ui';
 import type { GapSeverity, JobDetail } from '../../../lib/types';
 
@@ -82,7 +83,7 @@ export function Strengths({ strengths }: { strengths: string[] }) {
   );
 }
 
-export function Gaps({ gaps }: { gaps: Gap[] }) {
+export function Gaps({ gaps, job }: { gaps: Gap[]; job: JobDetail }) {
   if (gaps.length === 0) return null;
   return (
     <Section
@@ -99,11 +100,15 @@ export function Gaps({ gaps }: { gaps: Gap[] }) {
               <Badge tone={SEVERITY_TONE[g.severity]}>{SEVERITY_LABEL[g.severity]}</Badge>
             </div>
             {g.note && <p className="mt-0.5 text-footnote text-muted">{g.note}</p>}
+            <GapAction job={job} skillName={g.skillName} />
           </li>
         ))}
       </ul>
-      <Link to="/evidence" className="block border-t border-border px-4 py-3.5 text-body font-semibold text-accent-fg">
-        Have experience here? Add evidence
+      <Link
+        to="/experience"
+        className="block border-t border-border px-4 py-3.5 text-footnote font-semibold text-accent-fg"
+      >
+        See the skills all your jobs ask for
       </Link>
     </Section>
   );

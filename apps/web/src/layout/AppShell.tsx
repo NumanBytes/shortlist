@@ -1,4 +1,4 @@
-import { Briefcase, ChevronRight, LogOut, Mail, Radar, Send, ShieldCheck, UserRound } from 'lucide-react';
+import { BadgeCheck, Briefcase, ChevronRight, LogOut, Mail, Radar, Send, UserRound } from 'lucide-react';
 import { useClearNotificationBadge } from '../lib/hooks/useClearNotificationBadge';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
@@ -23,9 +23,9 @@ const LINKS: { to: string; label: string; icon: ReactNode; end: boolean }[] = [
     end: false,
   },
   {
-    to: '/evidence',
-    label: 'Evidence',
-    icon: <ShieldCheck className="size-6 sm:size-5" strokeWidth={1.75} />,
+    to: '/experience',
+    label: 'Experience',
+    icon: <BadgeCheck className="size-6 sm:size-5" strokeWidth={1.75} />,
     end: false,
   },
   { to: '/sources', label: 'Sources', icon: <Radar className="size-6 sm:size-5" strokeWidth={1.75} />, end: false },
@@ -40,7 +40,7 @@ function useToReview(): number {
 }
 
 // The Jobs tab returns to where you were: leave a job (say, while its resume is being
-// tailored) for Evidence, tap Jobs, and you're back on that job — not the top of the list.
+// tailored) for Experience, tap Jobs, and you're back on that job — not the top of the list.
 // Tapping Jobs while already in Jobs goes to the list, keeping its tab and filters.
 function useJobsHref(): string {
   const { pathname, search } = useLocation();
@@ -240,7 +240,7 @@ export function AppShell() {
   const toReview = useToReview();
   const jobsHref = useJobsHref();
   const tabBar = useBottomInset('bar');
-  const badge = (l: (typeof LINKS)[number]) => (l.to === '/evidence' ? toReview : undefined);
+  const badge = (l: (typeof LINKS)[number]) => (l.to === '/experience' ? toReview : undefined);
   return (
     <div className="min-h-dvh">
       {/* Wider screens: a top bar with the navigation and the account button. */}

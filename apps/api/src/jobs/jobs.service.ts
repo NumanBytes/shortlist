@@ -167,13 +167,8 @@ export class JobsService {
     if (job.analysisStatus === 'DONE') {
       // Re-analysis costs money, so it's only allowed when it can change the answer: the
       // user has verified a skill the last analysis never saw.
-      const verified = await this.prisma.skill.findMany({
-        where: { userId, evidence: { some: { isVerified: true } } },
-        select: { id: true },
-      });
-      const seen = new Set(job.analyzedSkillIds);
-      if (verified.every((s) => seen.has(s.id))) {
-        throw new ConflictException('Already analysed against your current verified skills');
+      if ((await this.unscoredSkillIds(userId, job.analyzedSkillIds)).length === 0) {
+        throw new ConflictException('Already scored against everything you have confirmed');
       }
     }
     await this.prisma.job.update({ where: { id }, data: { analysisStatus: 'PENDING', analysisError: null } });
@@ -247,6 +242,16 @@ export class JobsService {
     return this.get(userId, id);
   }
 
+  // Skills with confirmed evidence that the job's last analysis never saw.
+  private async unscoredSkillIds(userId: string, analyzed: string[]): Promise<string[]> {
+    const verified = await this.prisma.skill.findMany({
+      where: { userId, evidence: { some: { isVerified: true } } },
+      select: { id: true },
+    });
+    const seen = new Set(analyzed);
+    return verified.map((s) => s.id).filter((sid) => !seen.has(sid));
+  }
+
   async get(userId: string, id: string) {
     const job = await this.prisma.job.findFirst({
       where: { id, userId },
@@ -255,13 +260,18 @@ export class JobsService {
     if (!job) throw new NotFoundException('Job not found');
     // The latest application to the same company through another job, if any.
     const key = normalizeCompany(job.company);
-    const [applied, hidden] = await Promise.all([
+    const [applied, hidden, scored] = await Promise.all([
       applications(this.prisma, userId),
       this.prisma.hiddenCompany.findUnique({ where: { userId_key: { userId, key } }, select: { id: true } }),
+      this.prisma.job.findUniqueOrThrow({ where: { id }, select: { analysisStatus: true, analyzedSkillIds: true } }),
     ]);
     const prior = applied.find((a) => a.id !== id && a.key === key);
     return {
       ...job,
+      // Skills confirmed since this job was scored: "Score again" can count them (the same test
+      // `analyze()` applies). A gap the user just filled says so (docs/web-design.md §8.4.8).
+      unscoredSkillIds:
+        scored.analysisStatus === 'DONE' ? await this.unscoredSkillIds(userId, scored.analyzedSkillIds) : [],
       // Set when the user hid this job's company, so the job screen can offer "Show again".
       hiddenCompanyId: hidden?.id ?? null,
       previousApplication: prior

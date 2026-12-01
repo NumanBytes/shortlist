@@ -69,9 +69,10 @@ designed with the user 2026-10-12).
 - **From the Job Radar (2026-12-01), four batches:** ~~1, finding jobs faster~~ — built
   2026-12-01 (`feat/find-faster`, [§8.4.5](web-design.md), [§9.17](discovery.md)): search, one
   Filter & sort sheet with pills, hidden companies, "Applied here before", a menu on each row.
-  ~~2, an Applications screen~~ — built 2026-12-01 ([§8.4.6](web-design.md)). Next: 3, gaps into evidence (a gap opens the evidence form for that skill, or offers to verify the
-  unverified evidence the user already has for it; Evidence says which jobs each skill would help;
-  the resume shows which evidence each bullet came from); 4, the application kit (phase 6).
+  ~~2, an Applications screen~~ — built 2026-12-01 ([§8.4.6](web-design.md)). ~~3, gaps into evidence~~ — built
+  2026-12-01 ([§8.4.8](web-design.md)): Evidence and Profile → Career merged into one Experience
+  tab; a gap adds or confirms what you did, or offers "Score again"; "Skills your jobs ask for".
+  Next: 4, the application kit (phase 6).
 - ~~Before a public launch: privacy policy, terms, account deletion and data export~~ — built
   2026-11-19 (`feat/pre-launch`, [§8.8–8.9](security.md)): self-serve export and deletion, public
   terms, privacy, refund (14 days) and pricing pages filled from `LEGAL_*` settings. To go live:

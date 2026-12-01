@@ -3,7 +3,7 @@ import { AdminPage } from './features/admin/AdminPage';
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailGate, VerifyEmailPage } from './features/auth/AccountEmail';
 import { AuthForm } from './features/auth/AuthForm';
 import { useAuth } from './features/auth/AuthProvider';
-import { ReviewPage } from './features/evidence/ReviewPage';
+import { ExperiencePage } from './features/experience/ExperiencePage';
 import { PricingPage } from './features/legal/PricingPage';
 import { PrivacyPage } from './features/legal/PrivacyPage';
 import { RefundsPage } from './features/legal/RefundsPage';
@@ -65,7 +65,9 @@ export function App() {
               <Route path=":jobId" element={<JobDetailPage />} />
             </Route>
             <Route path="jobs/:jobId/resume" element={<ResumePage />} />
-            <Route path="evidence" element={<ReviewPage />} />
+            <Route path="experience" element={<ExperiencePage />} />
+            {/* Evidence became Experience (docs/web-design.md §8.4.8); old links keep working. */}
+            <Route path="evidence" element={<KeepQuery to="/experience" />} />
             <Route path="sources" element={<SourcesPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="admin" element={<AdminPage />} />
@@ -89,4 +91,10 @@ export function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
+}
+
+// A redirect that keeps the query string, so `/evidence?edit=<id>` still opens that item.
+function KeepQuery({ to }: { to: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
 }

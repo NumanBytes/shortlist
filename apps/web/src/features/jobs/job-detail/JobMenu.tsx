@@ -29,7 +29,7 @@ export function JobMenu({ job }: { job: JobDetail }) {
     disabled: job.analysisStatus === 'PENDING' || job.analysisStatus === 'NONE',
     onSelect: () =>
       analyze.mutate(job.id, {
-        onSuccess: () => toast({ text: 'Scoring again with your verified skills' }),
+        onSuccess: () => toast({ text: 'Scoring again with your confirmed skills' }),
         onError: (err) => toast({ text: err.message, tone: 'error' }),
       }),
   });

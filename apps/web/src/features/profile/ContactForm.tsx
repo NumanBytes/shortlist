@@ -57,7 +57,7 @@ export function ContactForm({ profile: p, onDone }: { profile: PublicUser; onDon
 
   return (
     <form onSubmit={save} noValidate className="space-y-3">
-      <p className="text-footnote text-muted">Your resume's header. Claims about your work live in Evidence.</p>
+      <p className="text-footnote text-muted">Your resume's header. What you did at work lives in Experience.</p>
       {FIELDS.map((f) => (
         <TextField
           key={f.key}

@@ -63,7 +63,7 @@ describe('SourcesPage', () => {
     expect(await screen.findByText('Free plan · one-time trial')).toBeInTheDocument();
     expect(screen.getByText('12 of 50')).toBeInTheDocument();
     expect(screen.getByText('1 of 5')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Plan' })).toHaveAttribute('href', '/profile?tab=settings');
+    expect(screen.getByRole('link', { name: 'Plan' })).toHaveAttribute('href', '/profile');
     expect(screen.queryByText(/\$0\.12/)).not.toBeInTheDocument();
   });
 

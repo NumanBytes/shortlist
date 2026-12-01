@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
-import { useUnverifyEvidence, useVerifyEvidence } from '../../lib/queries';
-import type { Evidence } from '../../lib/types';
-import { Badge, Button } from '../../components/ui';
+import { useUnverifyEvidence, useVerifyEvidence } from '../lib/queries';
+import type { Evidence } from '../lib/types';
+import { Badge, Button } from './ui';
 
 export { CONTEXTS, DEPTHS } from './AddEvidence';
 
@@ -9,16 +9,18 @@ const monthYear = (iso: string) => new Date(iso).toLocaleDateString(undefined, {
 const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 // One piece of evidence (design board 4): the user's own words, where and how deeply, and
-// the verify action. Verification is never optimistic — "Verified" shows only after the
-// server confirms (Agents.md §6.3). Editing happens in the evidence sheet.
+// the Confirm action (the API calls it verify). It's never optimistic — "Confirmed" shows only
+// after the server says so (Agents.md §6.3). Editing happens in the evidence sheet.
 export function EvidenceItem({
   evidence,
   source,
   onEdit,
+  onConfirmed,
 }: {
   evidence: Evidence;
   source?: string;
   onEdit: () => void;
+  onConfirmed?: () => void;
 }) {
   const verify = useVerifyEvidence();
   const unverify = useUnverifyEvidence();
@@ -38,10 +40,10 @@ export function EvidenceItem({
       <div className="flex items-center gap-1">
         {evidence.isVerified ? (
           <Badge tone="accent">
-            <Check className="size-3" strokeWidth={2.5} /> Verified
+            <Check className="size-3" strokeWidth={2.5} /> Confirmed
           </Badge>
         ) : (
-          <Badge tone="stretch">Unverified</Badge>
+          <Badge tone="stretch">Not confirmed</Badge>
         )}
         <span className="flex-1" />
         <Button variant="ghost" className="text-fg" onClick={onEdit} disabled={busy}>
@@ -49,11 +51,15 @@ export function EvidenceItem({
         </Button>
         {evidence.isVerified ? (
           <Button variant="ghost" className="text-fg" onClick={() => unverify.mutate(evidence.id)} disabled={busy}>
-            Unverify
+            Unconfirm
           </Button>
         ) : (
-          <Button variant="tinted" onClick={() => verify.mutate(evidence.id)} disabled={busy}>
-            <Check className="size-4" /> Verify
+          <Button
+            variant="tinted"
+            onClick={() => verify.mutate(evidence.id, { onSuccess: onConfirmed })}
+            disabled={busy}
+          >
+            <Check className="size-4" /> Confirm
           </Button>
         )}
       </div>

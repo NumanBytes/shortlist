@@ -72,21 +72,18 @@ const patches = (fetchMock: ReturnType<typeof setup>) =>
     .filter(([, i]) => i?.method === 'PATCH')
     .map(([url, i]) => ({ url, body: JSON.parse(i!.body as string) }));
 
-const SETTINGS = { route: '/?tab=settings' };
+const SETTINGS = { route: '/' };
 
 describe('ProfilePage', () => {
-  it('shows who you are, your roles, and the account actions', async () => {
+  // Who you are and how Shortlist behaves; what resumes are built from is in Experience (§8.4.8).
+  it('shows who you are and the settings, and leaves roles to Experience', async () => {
     setup();
     renderWithProviders(<ProfilePage />);
     expect(await screen.findByText('Numan Razzaq')).toBeInTheDocument();
     expect(screen.getByText('Lahore, Pakistan · numan@example.com')).toBeInTheDocument();
-    expect(await screen.findByText('Software Engineer')).toBeInTheDocument();
-    expect(screen.getByText('CloudCard Inc. · 2024 – Present')).toBeInTheDocument();
-    // Settings are the other half (UI audit N2).
-    expect(screen.queryByRole('button', { name: /Sign out/ })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(await screen.findByRole('button', { name: /Sign out/ })).toBeInTheDocument();
     expect(screen.queryByText('Software Engineer')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
   });
 
   // UI audit N1: opened with no in-app history (a bookmark), back goes to Jobs.
@@ -94,12 +91,6 @@ describe('ProfilePage', () => {
     setup();
     renderWithProviders(<ProfilePage />);
     expect(await screen.findByRole('button', { name: 'Jobs' })).toBeInTheDocument();
-  });
-
-  it('opens the resume import from a link', async () => {
-    setup();
-    renderWithProviders(<ProfilePage />, { route: '/?open=import' });
-    expect(await screen.findByRole('dialog', { name: 'Import from my resume' })).toBeInTheDocument();
   });
 
   it('edits contact details in a sheet, sending cleared fields as null', async () => {

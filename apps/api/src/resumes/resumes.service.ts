@@ -197,7 +197,7 @@ export class ResumesService {
         for (const id of v.evidenceIds) {
           const e = byId.get(id);
           if (!e) reasons.add('An item it uses was deleted');
-          else if (!e.isVerified) reasons.add(`${e.skill.name}: no longer verified`);
+          else if (!e.isVerified) reasons.add(`${e.skill.name}: no longer confirmed`);
           else if (e.updatedAt > v.generatedAt) reasons.add(`${e.skill.name}: changed since`);
         }
         return [v.id, [...reasons]];

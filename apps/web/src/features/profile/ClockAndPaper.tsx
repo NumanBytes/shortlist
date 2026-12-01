@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { INPUT, Segmented } from '../../components/ui';
 import { SaveStatus } from '../../components/SaveStatus';
 import { useProfile, useUpdateProfile } from '../../lib/queries';
-import { Group } from './ListGroup';
+import { Group } from '../../components/ListGroup';
 
 // The zones this browser knows, with the user's own kept even if the list lacks it.
 function zones(current: string): string[] {

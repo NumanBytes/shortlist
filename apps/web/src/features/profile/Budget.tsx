@@ -2,7 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { SaveStatus } from '../../components/SaveStatus';
 import { useAiUsage, useProfile, useUpdateAiSettings } from '../../lib/queries';
-import { Group } from './ListGroup';
+import { Group } from '../../components/ListGroup';
 
 // The monthly AI allowance (read-only: an admin sets it), the daily limit on automatic
 // scoring, and the resume-reuse threshold (docs/ai-scoring.md §12.3, docs/resume.md §13.2).

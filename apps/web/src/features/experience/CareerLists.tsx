@@ -5,17 +5,17 @@ import { Sheet, Skeleton } from '../../components/ui';
 import { useEducation, useProjects, useWorkExperiences } from '../../lib/queries';
 import type { Education, Project, WorkExperience } from '../../lib/types';
 import { EducationForm } from './EducationForm';
-import { AddRow, Group, Row } from './ListGroup';
+import { AddRow, Group, Row } from '../../components/ListGroup';
 
 const year = (iso: string | null) => (iso ? new Date(iso).getUTCFullYear() : null);
 
 // Roles and projects: tap one to edit it, or add one. Changing what one claims (or
-// deleting it) un-verifies its linked evidence — the sheets say so (Agents.md §6.3).
+// deleting it) unconfirms what you did there — the sheets say so (Agents.md §6.3).
 export function Roles() {
   const roles = useWorkExperiences();
   const [editing, setEditing] = useState<WorkExperience | 'new' | null>(null);
   return (
-    <Group label="Experience">
+    <Group label="Roles">
       {(roles.data ?? []).map((r) => (
         <Row
           key={r.id}

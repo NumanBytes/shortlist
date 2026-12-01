@@ -8,6 +8,7 @@ import { ResumeSection } from './ResumeSection';
 const job: JobDetail = {
   previousApplication: null,
   hiddenCompanyId: null,
+  unscoredSkillIds: [],
   ...listJob,
   status: 'INTERESTED',
   rawJD: '',
@@ -110,10 +111,10 @@ describe('ResumeSection', () => {
   });
 
   it('flags an out-of-date resume and says why', async () => {
-    mockFetch(ready({ status: 'APPROVED', stale: ['React: no longer verified'] }));
+    mockFetch(ready({ status: 'APPROVED', stale: ['React: no longer confirmed'] }));
     renderWithProviders(<ResumeSection job={job} />);
     expect(await screen.findByText('Out of date')).toBeInTheDocument();
-    expect(screen.getByText(/React: no longer verified/)).toBeInTheDocument();
+    expect(screen.getByText(/React: no longer confirmed/)).toBeInTheDocument();
   });
 
   // Code review: a failed, deferred or running "Tailor again" hid the job's existing
@@ -121,7 +122,7 @@ describe('ResumeSection', () => {
   it.each([
     ['FAILED', /Tailoring failed: Couldn't reach Claude/],
     ['DEFERRED', /Tailoring deferred: Monthly AI budget reached/],
-    ['PENDING', /Tailoring from your verified evidence/],
+    ['PENDING', /Tailoring from what you.ve confirmed/],
   ] as const)('keeps the existing resume reachable when a new attempt is %s', async (status, message) => {
     const error =
       status === 'FAILED' ? "Couldn't reach Claude" : status === 'DEFERRED' ? 'Monthly AI budget reached' : null;
@@ -168,7 +169,7 @@ describe('ResumeSection while tailoring — never an endless spinner', () => {
   it('shows how long it has been tailoring, and that leaving the page is fine', async () => {
     mockFetch(pending());
     renderWithProviders(<ResumeSection job={job} />);
-    expect(await screen.findByRole('status')).toHaveTextContent(/Tailoring from your verified evidence.*0:42/);
+    expect(await screen.findByRole('status')).toHaveTextContent(/Tailoring from what you.ve confirmed.*0:42/);
     expect(screen.getByText(/you can leave this page/i)).toBeInTheDocument();
   });
 

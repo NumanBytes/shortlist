@@ -20,3 +20,12 @@ export const UpdateSkillSchema = CreateSkillSchema.partial()
   .refine(nonEmptyUpdate, { message: NON_EMPTY_UPDATE_MESSAGE });
 
 export type UpdateSkillInput = z.infer<typeof UpdateSkillSchema>;
+
+// One spelling-independent key per skill name, so a job's gap ("Node.js") finds the user's
+// skill ("NodeJS", "node js"): lowercase, letters and digits only, but "+" and "#" kept so
+// C, C++ and C# stay apart (docs/career-data.md §7.7).
+export const skillKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9+#]/g, '')
+    .trim();

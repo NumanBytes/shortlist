@@ -36,7 +36,7 @@ describe('RoleForm', { timeout: 20_000 }, () => {
     const fetchMock = api();
     const done = vi.fn();
     renderWithProviders(<RoleForm role={role} onDone={done} />);
-    expect(screen.getByText(/makes the evidence linked to it unverified/)).toBeInTheDocument();
+    expect(screen.getByText(/makes what you did there unconfirmed/)).toBeInTheDocument();
     await userEvent.clear(screen.getByLabelText('Title'));
     await userEvent.type(screen.getByLabelText('Title'), 'Senior Engineer');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -62,7 +62,7 @@ describe('RoleForm', { timeout: 20_000 }, () => {
     const fetchMock = api();
     renderWithProviders(<RoleForm role={role} onDone={vi.fn()} />);
     await userEvent.click(screen.getByRole('button', { name: /Delete role/ }));
-    expect(screen.getByText(/becomes unverified/)).toBeInTheDocument();
+    expect(screen.getByText(/becomes unconfirmed/)).toBeInTheDocument();
     expect(sent(fetchMock, 'DELETE')).toHaveLength(0);
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() =>

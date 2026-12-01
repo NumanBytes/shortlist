@@ -8,6 +8,7 @@ import { PartialJobNotice } from './PartialJobNotice';
 const job: JobDetail = {
   previousApplication: null,
   hiddenCompanyId: null,
+  unscoredSkillIds: [],
   ...listJob,
   source: 'indeed',
   jobSource: { id: 's', name: 'Indeed', type: 'EMAIL_INBOX' },

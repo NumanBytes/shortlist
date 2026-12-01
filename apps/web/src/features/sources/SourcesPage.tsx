@@ -46,7 +46,7 @@ function SpendTiles() {
           <p className="text-footnote text-muted">
             {u.plan.label} plan · {u.plan.period === 'trial' ? 'one-time trial' : month}
           </p>
-          <Link to="/profile?tab=settings" className="-my-3 py-3 text-footnote font-medium text-accent-fg">
+          <Link to="/profile" className="-my-3 py-3 text-footnote font-medium text-accent-fg">
             Plan
           </Link>
         </div>

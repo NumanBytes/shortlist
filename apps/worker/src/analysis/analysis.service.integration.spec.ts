@@ -266,7 +266,7 @@ describe('AnalysisService.analyzeJob', () => {
     const { svc, analyzer } = service();
     expect(await svc.analyzeJob(job.id)).toMatchObject({
       status: 'DEFERRED',
-      reason: expect.stringMatching(/No verified evidence/),
+      reason: expect.stringMatching(/Nothing confirmed yet/),
     });
     expect(analyzer.prompts).toHaveLength(0);
   });

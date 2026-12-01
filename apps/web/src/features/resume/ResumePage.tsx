@@ -304,8 +304,8 @@ function BulletSheet({
             {bullet.text}”
           </p>
           <p className="text-caption text-muted">
-            Built from {bullet.evidenceIds.length} verified evidence{' '}
-            {bullet.evidenceIds.length === 1 ? 'item' : 'items'} — your words:
+            Built from {bullet.evidenceIds.length} confirmed {bullet.evidenceIds.length === 1 ? 'item' : 'items'} — your
+            words:
           </p>
           <ul className="space-y-2.5">
             {bullet.evidenceIds.map((id) => {
@@ -320,18 +320,18 @@ function BulletSheet({
                         <Badge>{title(s.context)}</Badge>
                         <Badge>{title(s.depth)}</Badge>
                         {s.isVerified ? (
-                          <Badge tone="accent">Verified</Badge>
+                          <Badge tone="accent">Confirmed</Badge>
                         ) : (
-                          <Badge tone="danger">No longer verified</Badge>
+                          <Badge tone="danger">No longer confirmed</Badge>
                         )}
                         <span className="text-caption text-muted tabular-nums">{monthYear(s.lastUsed)}</span>
                       </div>
-                      {/* Straight to this item's edit sheet, not the top of Evidence (UI audit R4). */}
+                      {/* Straight to this item's edit sheet, not the top of Experience (UI audit R4). */}
                       <Link
-                        to={`/evidence?edit=${id}`}
+                        to={`/experience?edit=${id}`}
                         className="inline-flex min-h-11 items-center text-body font-semibold text-accent-fg"
                       >
-                        Edit this evidence
+                        Edit what you did
                       </Link>
                     </>
                   ) : (
