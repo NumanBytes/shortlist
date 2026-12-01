@@ -48,7 +48,13 @@ export function postedLabel(job: Pick<JobListItem, 'source' | 'postedAt' | 'jobS
   return `posted ${timeAgo(job.postedAt)}`;
 }
 
-export const VERDICT_LABEL: Record<Verdict, string> = { APPLY: 'Apply', STRETCH: 'Stretch', SKIP: 'Skip' };
+// How well a job fits, never an action: "Skip" is only something the user does
+// (docs/web-design.md §8.4.5). The enum values stay APPLY / STRETCH / SKIP.
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  APPLY: 'Strong match',
+  STRETCH: 'Possible match',
+  SKIP: 'Weak match',
+};
 
 // "0:42", "12:05" — how long something has been waiting.
 export function elapsed(sinceIso: string | null, now = Date.now()): string {

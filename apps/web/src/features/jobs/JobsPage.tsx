@@ -7,13 +7,13 @@ import { AddJobButton } from './AddJob';
 import { FindNewJobs } from './FindNewJobs';
 import { FilterButton, FilterPills, JobSearch, activeFilterCount, type ListFilters, type WorkMode } from './JobFilters';
 import { JobRow } from './JobRow';
-import { Button, Chip, EmptyState, IconButton, Segmented, Skeleton } from '../../components/ui';
+import { Button, EmptyState, IconButton, Segmented, Skeleton } from '../../components/ui';
 import { useJobCounts, useJobs } from '../../lib/queries';
 import { PageHeader } from '../../layout/AppShell';
 import type { JobListItem, JobStatus, Verdict } from '../../lib/types';
 
 type Tab = 'new' | 'interested' | 'applied' | 'skipped' | 'all';
-type VerdictFilter = 'all' | Verdict;
+const VERDICTS: Verdict[] = ['APPLY', 'STRETCH', 'SKIP'];
 
 const TAB_STATUS: Record<Tab, JobStatus | undefined> = {
   new: 'DISCOVERED',
@@ -33,6 +33,7 @@ const URL_KEY: Record<keyof ListFilters, string> = {
   workMode: 'mode',
   salary: 'salary',
   found: 'found',
+  match: 'verdict',
   sort: 'sort',
 };
 
@@ -41,7 +42,7 @@ function useListState() {
   const source = params.get('source') ?? undefined;
   const requested = (params.get('tab') as Tab | null) ?? 'new';
   const tab = requested === 'all' && !source ? 'new' : requested;
-  const verdict = (params.get('verdict') as VerdictFilter | null) ?? 'all';
+  const verdict = params.get('verdict') as Verdict | null;
   const mode = params.get('mode') as WorkMode | null;
   const found = params.get('found') as FoundWithin | null;
   const filters: ListFilters = {
@@ -49,6 +50,7 @@ function useListState() {
     workMode: mode && WORK_MODES.includes(mode) ? mode : undefined,
     salary: params.get('salary') === 'listed' ? 'listed' : undefined,
     found: found && FOUND.includes(found) ? found : undefined,
+    match: verdict && VERDICTS.includes(verdict) ? verdict : undefined,
     // Newest day first unless the user picked best match (an old ?sort=recent link lands here too).
     sort: params.get('sort') === 'score' ? 'score' : 'day',
   };
@@ -82,7 +84,6 @@ function useListState() {
   );
   return {
     tab,
-    verdict,
     source,
     filters,
     // What the API filters on: everything but the sort and the verdict (verdict is filtered here).
@@ -94,11 +95,18 @@ function useListState() {
       found: filters.found,
     },
     setFilters,
-    clearFilters: () => update({ q: undefined, mode: undefined, salary: undefined, found: undefined, sort: undefined }),
+    clearFilters: () =>
+      update({
+        q: undefined,
+        mode: undefined,
+        salary: undefined,
+        found: undefined,
+        verdict: undefined,
+        sort: undefined,
+      }),
     setSearch: useCallback((q: string) => update({ q: q || undefined }), [update]),
     clearSource: () => update({ source: undefined, ...(params.get('tab') === 'all' ? { tab: undefined } : {}) }),
     setTab: (v: Tab) => update({ tab: v === 'new' ? undefined : v }),
-    setVerdict: (v: VerdictFilter) => update({ verdict: v === 'all' ? undefined : v }),
   };
 }
 
@@ -134,11 +142,14 @@ function JobsList({ selectedId }: { selectedId?: string }) {
   const [showWeaker, setShowWeaker] = useState(false);
 
   const all = (jobs.data ?? []).filter((j) => s.tab !== 'applied' || PIPELINE.includes(j.status));
-  const count = (v: Verdict) => all.filter((j) => j.match?.verdict === v).length;
-  const visible = s.verdict === 'all' ? all : all.filter((j) => j.match?.verdict === s.verdict);
-  // With no verdict filter, SKIPs fold away so the list leads with what's worth your time.
+  const matchCounts = Object.fromEntries(
+    VERDICTS.map((v) => [v, all.filter((j) => j.match?.verdict === v).length]),
+  ) as Record<Verdict, number>;
+  const match = s.filters.match;
+  const visible = match ? all.filter((j) => j.match?.verdict === match) : all;
+  // With no match filter, weak matches fold away so the list leads with what's worth your time.
   // Nothing is hidden for good — one tap shows them.
-  const fold = s.verdict === 'all';
+  const fold = !match;
   const main = fold ? visible.filter((j) => j.match?.verdict !== 'SKIP') : visible;
   const weaker = fold ? visible.filter((j) => j.match?.verdict === 'SKIP') : [];
   const days = s.filters.sort === 'day' ? groupByDay(main) : null;
@@ -162,7 +173,12 @@ function JobsList({ selectedId }: { selectedId?: string }) {
 
       <div className="flex gap-2">
         <JobSearch value={s.filters.q} onChange={s.setSearch} />
-        <FilterButton filters={s.filters} onChange={s.setFilters} onClear={s.clearFilters} />
+        <FilterButton
+          filters={s.filters}
+          onChange={s.setFilters}
+          onClear={s.clearFilters}
+          matchCounts={jobs.isSuccess ? matchCounts : undefined}
+        />
       </div>
       <FilterPills filters={s.filters} onChange={s.setFilters} />
 
@@ -194,39 +210,10 @@ function JobsList({ selectedId }: { selectedId?: string }) {
       {s.tab === 'new' && !s.source && <FindNewJobs />}
 
       {jobs.isSuccess && all.length > 0 && (
-        <>
-          {/* Phones scroll the chips sideways, with a fade at the edge saying there's more;
-              wider screens wrap them so none is cut off (UI audit J5). */}
-          <fieldset className="-mx-4 flex min-w-0 gap-2 overflow-x-auto border-0 py-0 pr-10 pl-4 [mask-image:linear-gradient(to_right,black_calc(100%-3rem),transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
-            <legend className="sr-only">Filter by verdict</legend>
-            <Chip pressed={s.verdict === 'all'} onClick={() => s.setVerdict('all')} count={all.length}>
-              All
-            </Chip>
-            <Chip
-              pressed={s.verdict === 'APPLY'}
-              onClick={() => s.setVerdict('APPLY')}
-              count={count('APPLY')}
-              dot="apply"
-            >
-              Apply
-            </Chip>
-            <Chip
-              pressed={s.verdict === 'STRETCH'}
-              onClick={() => s.setVerdict('STRETCH')}
-              count={count('STRETCH')}
-              dot="stretch"
-            >
-              Stretch
-            </Chip>
-            <Chip pressed={s.verdict === 'SKIP'} onClick={() => s.setVerdict('SKIP')} count={count('SKIP')} dot="skip">
-              Skip
-            </Chip>
-          </fieldset>
-          <p className="px-1 text-caption text-muted tabular-nums">
-            {visible.length} {visible.length === 1 ? 'match' : 'matches'}
-            {s.filters.sort === 'score' ? ', best match first' : ''}
-          </p>
-        </>
+        <p className="px-1 text-caption text-muted tabular-nums">
+          {visible.length} {visible.length === 1 ? 'job' : 'jobs'}
+          {s.filters.sort === 'score' ? ', best match first' : ''}
+        </p>
       )}
 
       {jobs.isPending && <ListSkeleton />}
@@ -297,7 +284,7 @@ function JobsList({ selectedId }: { selectedId?: string }) {
       {weaker.length > 0 && (
         <section aria-labelledby="weaker" className="space-y-2.5">
           <h2 id="weaker" className="flex items-baseline justify-between px-1 pt-1 text-body font-semibold text-fg">
-            Weaker matches, all days
+            Weak matches, all days
             <span className="text-caption font-normal text-muted tabular-nums">{weaker.length}</span>
           </h2>
           <Button
@@ -307,7 +294,7 @@ function JobsList({ selectedId }: { selectedId?: string }) {
             className="w-full font-medium"
           >
             <span className="tabular-nums">
-              {`${showWeaker ? 'Hide' : 'Show'} ${weaker.length} weaker ${weaker.length === 1 ? 'match' : 'matches'}`}
+              {`${showWeaker ? 'Hide' : 'Show'} ${weaker.length} weak ${weaker.length === 1 ? 'match' : 'matches'}`}
             </span>
             <ChevronDown className={`size-4 transition ${showWeaker ? 'rotate-180' : ''}`} />
           </Button>

@@ -60,4 +60,26 @@ describe('Jobs search and filters', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Clear search and filters' }));
     await waitFor(() => expect(listUrls().at(-1)).not.toContain('q='));
   });
+
+  it('filters by how well jobs match from the sheet — one row of tabs, no second row of chips', async () => {
+    const weak = {
+      ...job,
+      id: 'j2',
+      title: 'PHP Developer',
+      match: { overallScore: 30, commercialScore: 30, verdict: 'SKIP' as const },
+    };
+    setup('/', [job, weak]);
+    expect(await screen.findByText('Full Stack Software Engineer (MERN)')).toBeInTheDocument();
+    // Named for the fit, never "Skip", which is only something the user does.
+    expect(screen.getByText('Strong match')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Apply/ })).not.toBeInTheDocument();
+    // The weak match is folded away under its own heading.
+    expect(screen.getByText('Weak matches, all days')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Filter and sort' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Weak match/ }));
+    expect(await screen.findByText('Weak matches')).toBeInTheDocument(); // the pill
+    expect(screen.queryByText('Full Stack Software Engineer (MERN)')).not.toBeInTheDocument();
+    expect(screen.getByText('PHP Developer')).toBeInTheDocument();
+  });
 });

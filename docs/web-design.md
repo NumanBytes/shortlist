@@ -307,8 +307,17 @@ proved useful in daily use; only what suits any user came back (feature batch 1 
   header), work mode, "Salary listed", and when the job was found (last 24 hours, 3, 7 or 30 days:
   rolling windows, so no time zone is needed). Each choice applies at once behind the sheet; Done
   only closes it, Clear all resets everything. The button shows how many filters are on.
-- **Every active filter is a pill** under the search, removable with its ✕. The verdict chips
-  stay where they were: they are the main way to read the list, not a filter you set once.
+- **Every active filter is a pill** under the search, removable with its ✕.
+- **One row of tabs, not two** (the user's report, 2026-12-01, the same problem the Job Radar had):
+  the status tabs (New, Interested, Applied, Skipped) each held a second row of verdict chips
+  (All, Apply, Stretch, Skip), and "Skip" meant a verdict, a tab and a button at once. The match
+  filter moved into the sheet as **Match** (with counts for the current tab) and shows as a pill
+  when on; weak matches still fold under "Weak matches, all days" when it's off. Superseded: the
+  inline verdict chips of §8.4.1 and audit item J5.
+- **Verdicts are named for the fit, never an action:** Strong match / Possible match / Weak match
+  (`VERDICT_LABEL`), on the badge, the sheet and the pills. The enum stays APPLY / STRETCH / SKIP;
+  push notifications already said "strong match". "Skip" now only means something the user did.
+  The count under the tabs says "N jobs", not "N matches".
 - **Filters are server-side and shared with the tab counts** (`JobCountsQuerySchema` takes the
   same fields), so a tab never shows a number its list can't show. All of it is in the URL
   (`q`, `mode`, `salary`, `found`, `sort`), like the rest of the list state.

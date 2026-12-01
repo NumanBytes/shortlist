@@ -2,7 +2,9 @@ import type { FoundWithin } from '@shortlist/shared';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Button, Chip, INPUT, Segmented, Sheet } from '../../components/ui';
+import { VERDICT_LABEL } from '../../lib/format';
 import type { JobSort } from '../../lib/queries';
+import type { Verdict } from '../../lib/types';
 
 // Search, "Filter & sort" and the pills that show what's narrowing the list
 // (docs/web-design.md §8.4.5). One search box and one button instead of rows of controls: the
@@ -16,8 +18,13 @@ export interface ListFilters {
   workMode?: WorkMode;
   salary?: 'listed';
   found?: FoundWithin;
+  // How well the job fits. Filtered in the page, on the list the API returned.
+  match?: Verdict;
   sort: JobSort;
 }
+
+const VERDICTS: Verdict[] = ['APPLY', 'STRETCH', 'SKIP'];
+const DOT = { APPLY: 'apply', STRETCH: 'stretch', SKIP: 'skip' } as const;
 
 export const WORK_MODE_LABEL: Record<WorkMode, string> = { REMOTE: 'Remote', HYBRID: 'Hybrid', ONSITE: 'On-site' };
 export const FOUND_LABEL: Record<FoundWithin, string> = {
@@ -28,7 +35,7 @@ export const FOUND_LABEL: Record<FoundWithin, string> = {
 };
 
 // How many filters (not the search, not the sort) are on: the number on the button.
-export const activeFilterCount = (f: ListFilters) => [f.workMode, f.salary, f.found].filter(Boolean).length;
+export const activeFilterCount = (f: ListFilters) => [f.match, f.workMode, f.salary, f.found].filter(Boolean).length;
 
 // The search box. It keeps its own text and hands it to the list after a short pause, so the
 // URL (and the request) don't change on every keystroke.
@@ -85,10 +92,13 @@ export function FilterButton({
   filters,
   onChange,
   onClear,
+  matchCounts,
 }: {
   filters: ListFilters;
   onChange: (next: Partial<ListFilters>) => void;
   onClear: () => void;
+  // Jobs per verdict in the current tab, shown on the Match chips.
+  matchCounts?: Record<Verdict, number>;
 }) {
   const [open, setOpen] = useState(false);
   const n = activeFilterCount(filters);
@@ -136,6 +146,24 @@ export function FilterButton({
                 { value: 'score', label: 'Best match' },
               ]}
             />
+          </Group>
+          <Group label="Match">
+            <ChipRow>
+              <Chip pressed={!filters.match} onClick={() => onChange({ match: undefined })}>
+                Any
+              </Chip>
+              {VERDICTS.map((v) => (
+                <Chip
+                  key={v}
+                  pressed={filters.match === v}
+                  onClick={() => onChange({ match: v })}
+                  dot={DOT[v]}
+                  count={matchCounts?.[v]}
+                >
+                  {VERDICT_LABEL[v]}
+                </Chip>
+              ))}
+            </ChipRow>
           </Group>
           <Group label="Work mode">
             <ChipRow>
@@ -203,6 +231,7 @@ export function FilterPills({
 }) {
   const pills: { label: string; clear: Partial<ListFilters> }[] = [
     ...(filters.q ? [{ label: `“${filters.q}”`, clear: { q: '' } }] : []),
+    ...(filters.match ? [{ label: `${VERDICT_LABEL[filters.match]}es`, clear: { match: undefined } }] : []),
     ...(filters.workMode ? [{ label: WORK_MODE_LABEL[filters.workMode], clear: { workMode: undefined } }] : []),
     ...(filters.salary ? [{ label: 'Salary listed', clear: { salary: undefined } }] : []),
     ...(filters.found
