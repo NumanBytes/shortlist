@@ -1,7 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '@shortlist/db';
+import type { JobStatus, Prisma } from '@shortlist/db';
 import {
   FOUND_WITHIN_DAYS,
+  INTERVIEW_STAGES,
   type AddJobInput,
   type JobFilters,
   type ListJobsQuery,
@@ -10,10 +11,10 @@ import {
 import { dedupeHash, normalizeCompany } from '@shortlist/shared/node';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { JobQueues } from '../queue/job-queues.js';
-import { HIDEABLE, applications, hiddenCompanyNames, notHidden } from './companies.js';
+import { HIDEABLE, PIPELINE, applications, hiddenCompanyNames, notHidden } from './companies.js';
 
 // The list omits the description (rawJD can be several KB per job); GET /jobs/:id has it.
-const LIST_SELECT = {
+export const LIST_SELECT = {
   id: true,
   title: true,
   company: true,
@@ -158,9 +159,11 @@ export class JobsService {
   async analyze(userId: string, id: string) {
     const job = await this.prisma.job.findFirst({
       where: { id, userId },
-      select: { analysisStatus: true, analyzedSkillIds: true },
+      select: { analysisStatus: true, analyzedSkillIds: true, rawJD: true },
     });
     if (!job) throw new NotFoundException('Job not found');
+    // An application added without a description has nothing to score (and would waste a call).
+    if (job.rawJD.trim() === '') throw new ConflictException('Paste the job description first');
     if (job.analysisStatus === 'DONE') {
       // Re-analysis costs money, so it's only allowed when it can change the answer: the
       // user has verified a skill the last analysis never saw.
@@ -268,15 +271,32 @@ export class JobsService {
   }
 
   async update(userId: string, id: string, input: UpdateJobInput) {
-    const { count } = await this.prisma.job.updateMany({
+    const cur = await this.prisma.job.findFirst({
       where: { id, userId },
+      select: { appliedAt: true, interviewedAt: true },
+    });
+    if (!cur) throw new NotFoundException('Job not found');
+    const s = input.status;
+    const before = (stages: JobStatus[]) => stages.includes(s); // moved back before that point: an undo
+    await this.prisma.job.update({
+      where: { id },
       data: {
-        status: input.status,
-        // Record when the user says they applied; clear it if they undo that.
-        appliedAt: input.status === 'APPLIED' ? new Date() : input.status === 'DISCOVERED' ? null : undefined,
+        status: s,
+        // When the user applied: kept through later stages (a rejection doesn't move it),
+        // set on the first stage after applying, cleared if they move it back before applying.
+        appliedAt: PIPELINE.includes(s)
+          ? (cur.appliedAt ?? new Date())
+          : before(['DISCOVERED', 'INTERESTED'])
+            ? null
+            : undefined,
+        // When it first reached an assessment, interview or offer (docs/web-design.md §8.4.6).
+        interviewedAt: INTERVIEW_STAGES.includes(s)
+          ? (cur.interviewedAt ?? new Date())
+          : before(['DISCOVERED', 'INTERESTED', 'APPLIED'])
+            ? null
+            : undefined,
       },
     });
-    if (count === 0) throw new NotFoundException('Job not found');
     return this.prisma.job.findUniqueOrThrow({ where: { id }, select: LIST_SELECT });
   }
 }

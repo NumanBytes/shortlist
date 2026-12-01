@@ -1,7 +1,7 @@
 import type { FoundWithin } from '@shortlist/shared';
 import { ChevronDown, Filter, Inbox, MousePointerClick, RotateCw, SearchX, WifiOff, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import { Outlet, useParams, useSearchParams } from 'react-router';
+import { Navigate, Outlet, useParams, useSearchParams } from 'react-router';
 import { groupByDay } from './by-day';
 import { AddJobButton } from './AddJob';
 import { FindNewJobs } from './FindNewJobs';
@@ -12,17 +12,17 @@ import { useJobCounts, useJobs } from '../../lib/queries';
 import { PageHeader } from '../../layout/AppShell';
 import type { JobListItem, JobStatus, Verdict } from '../../lib/types';
 
-type Tab = 'new' | 'interested' | 'applied' | 'skipped' | 'all';
+// Applications have their own screen (docs/web-design.md §8.4.6); Jobs holds what's still to decide.
+type Tab = 'new' | 'interested' | 'skipped' | 'all';
+const TABS: Tab[] = ['new', 'interested', 'skipped', 'all'];
 const VERDICTS: Verdict[] = ['APPLY', 'STRETCH', 'SKIP'];
 
 const TAB_STATUS: Record<Tab, JobStatus | undefined> = {
   new: 'DISCOVERED',
   interested: 'INTERESTED',
-  applied: undefined, // several later stages — filtered client-side
   skipped: 'SKIPPED',
   all: undefined, // offered when viewing one source's jobs (from the Sources page)
 };
-const PIPELINE: JobStatus[] = ['APPLIED', 'ASSESSMENT', 'INTERVIEWING', 'OFFER', 'REJECTED', 'WITHDRAWN'];
 
 // List state lives in the URL (?tab=&verdict=&sort=&source=&q=&mode=&salary=&found=), so
 // opening a job and coming back — or the phone's back gesture — returns to exactly the same list.
@@ -40,7 +40,8 @@ const URL_KEY: Record<keyof ListFilters, string> = {
 function useListState() {
   const [params, setParams] = useSearchParams();
   const source = params.get('source') ?? undefined;
-  const requested = (params.get('tab') as Tab | null) ?? 'new';
+  const asked = params.get('tab') as Tab | null;
+  const requested = asked && TABS.includes(asked) ? asked : 'new';
   const tab = requested === 'all' && !source ? 'new' : requested;
   const verdict = params.get('verdict') as Verdict | null;
   const mode = params.get('mode') as WorkMode | null;
@@ -112,6 +113,9 @@ function useListState() {
 
 export function JobsLayout() {
   const { jobId } = useParams();
+  const [params] = useSearchParams();
+  // The Applied tab moved to its own screen; old links and bookmarks land there.
+  if (params.get('tab') === 'applied') return <Navigate to="/applications" replace />;
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-6">
       <section aria-label="Jobs" className={jobId ? 'hidden lg:block' : ''}>
@@ -141,7 +145,7 @@ function JobsList({ selectedId }: { selectedId?: string }) {
   const filtered = activeFilterCount(s.filters) > 0 || !!s.filters.q;
   const [showWeaker, setShowWeaker] = useState(false);
 
-  const all = (jobs.data ?? []).filter((j) => s.tab !== 'applied' || PIPELINE.includes(j.status));
+  const all = jobs.data ?? [];
   const matchCounts = Object.fromEntries(
     VERDICTS.map((v) => [v, all.filter((j) => j.match?.verdict === v).length]),
   ) as Record<Verdict, number>;
@@ -156,13 +160,7 @@ function JobsList({ selectedId }: { selectedId?: string }) {
 
   const c = counts.data;
   const tabCount = (t: Tab) =>
-    !c
-      ? undefined
-      : t === 'applied'
-        ? PIPELINE.reduce((n, st) => n + (c[st] ?? 0), 0)
-        : t === 'all'
-          ? Object.values(c).reduce((a, b) => a + (b ?? 0), 0)
-          : (c[TAB_STATUS[t]!] ?? 0);
+    !c ? undefined : t === 'all' ? Object.values(c).reduce((a, b) => a + (b ?? 0), 0) : (c[TAB_STATUS[t]!] ?? 0);
   const interested = tabCount('interested') ?? 0;
 
   return (
@@ -202,7 +200,6 @@ function JobsList({ selectedId }: { selectedId?: string }) {
           ...(s.source ? [{ value: 'all' as const, label: 'All', count: tabCount('all') }] : []),
           { value: 'new', label: 'New', count: tabCount('new') },
           { value: 'interested', label: 'Interested', count: tabCount('interested') },
-          { value: 'applied', label: 'Applied', count: tabCount('applied') },
           { value: 'skipped', label: 'Skipped', count: tabCount('skipped') },
         ]}
       />

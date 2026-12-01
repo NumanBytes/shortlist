@@ -25,6 +25,7 @@ import type {
   UpdateCatalogEntryInput,
   PaidPlan,
   JobFilters,
+  AddApplicationInput,
 } from '@shortlist/shared';
 import { api } from './api';
 import type {
@@ -55,6 +56,7 @@ import type {
   JobResume,
   LegalInfo,
   HiddenCompany,
+  ApplicationItem,
 } from './types';
 
 export const keys = {
@@ -123,6 +125,8 @@ export const jobKeys = {
   list: (status: JobStatus | undefined, sort: JobSort, filters: JobFilters) =>
     ['jobs', 'list', status ?? 'all', sort, filters] as const,
   hiddenCompanies: ['jobs', 'hidden-companies'] as const,
+  // Under 'jobs', so every status change refreshes the Applications screen too.
+  applications: ['jobs', 'applications'] as const,
   detail: (id: string) => ['jobs', 'detail', id] as const,
   sources: ['discovery', 'sources'] as const,
   discoveryStatus: ['discovery', 'status'] as const,
@@ -163,6 +167,19 @@ export const useJobCounts = (filters: JobFilters) =>
     },
     placeholderData: keepPreviousData,
   });
+
+// The Applications screen (docs/web-design.md §8.4.6): every job applied to, no list limit.
+export const useApplications = () =>
+  useQuery({ queryKey: jobKeys.applications, queryFn: () => api<ApplicationItem[]>('/applications') });
+
+export function useAddApplication() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AddApplicationInput) =>
+      api<{ id: string; merged: boolean }>('/applications', { method: 'POST', body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: jobKeys.all }),
+  });
+}
 
 // "Hide this company" (docs/discovery.md §9.17). Under jobKeys.all: hiding changes every list.
 export const useHiddenCompanies = () =>

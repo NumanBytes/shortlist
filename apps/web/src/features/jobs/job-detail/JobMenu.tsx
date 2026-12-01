@@ -26,7 +26,7 @@ export function JobMenu({ job }: { job: JobDetail }) {
   actions.push({
     label: 'Score again',
     icon: <RotateCw className="size-[18px]" />,
-    disabled: job.analysisStatus === 'PENDING',
+    disabled: job.analysisStatus === 'PENDING' || job.analysisStatus === 'NONE',
     onSelect: () =>
       analyze.mutate(job.id, {
         onSuccess: () => toast({ text: 'Scoring again with your verified skills' }),

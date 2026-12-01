@@ -58,6 +58,39 @@ export type HideCompanyInput = z.infer<typeof HideCompanySchema>;
 export const UpdateJobSchema = z.object({ status: JobStatus }).strict();
 export type UpdateJobInput = z.infer<typeof UpdateJobSchema>;
 
+// Applications (docs/web-design.md §8.4.6): every stage after the user applied, and the ones that
+// mean the employer engaged (an assessment, an interview, an offer) — the interview rate counts
+// those, and keeps counting one later rejected.
+export const PIPELINE_STAGES = ['APPLIED', 'ASSESSMENT', 'INTERVIEWING', 'OFFER', 'REJECTED', 'WITHDRAWN'] as const;
+export const PipelineStage = z.enum(PIPELINE_STAGES);
+export type PipelineStage = z.infer<typeof PipelineStage>;
+export const INTERVIEW_STAGES: readonly JobStatus[] = ['ASSESSMENT', 'INTERVIEWING', 'OFFER'];
+
+// "Add an application" made outside Shortlist: a referral, a walk-in, a portal Shortlist doesn't
+// watch. The description is optional — without it the job isn't scored (and costs nothing);
+// with it, it's scored like any added job. Never a date in the future.
+export const AddApplicationSchema = z
+  .object({
+    title: z.string().trim().min(1, 'Add the job title').max(200),
+    company: z.string().trim().min(1, 'Add the company').max(200),
+    location: z.string().trim().max(200).nullable().optional(),
+    sourceUrl: WebUrl.nullable().optional(),
+    appliedOn: z.iso
+      .date('Pick the day you applied')
+      // A day of slack: "today" in the user's time zone can be tomorrow in UTC.
+      .refine((d) => new Date(`${d}T00:00:00Z`).getTime() <= Date.now() + 86_400_000, "That date hasn't happened yet"),
+    stage: PipelineStage.default('APPLIED'),
+    description: z
+      .string()
+      .trim()
+      .min(200, 'Paste the whole job description (at least 200 characters), or leave it empty')
+      .max(50_000)
+      .optional(),
+  })
+  .strict();
+export type AddApplicationInput = z.input<typeof AddApplicationSchema>;
+export type AddApplicationData = z.infer<typeof AddApplicationSchema>;
+
 // "Add a job" (docs/discovery.md §11): a posting Shortlist didn't find — a LinkedIn alert, a
 // WhatsApp group, a referral. The user types the title and company (no model call to guess
 // them) and pastes the whole description; it becomes a regular Job, scored at once.

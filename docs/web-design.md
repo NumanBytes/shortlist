@@ -355,6 +355,40 @@ Left for batch 3 (gaps into evidence): a gap for a skill the user already has un
 for still says "Have experience here? Add evidence" and links to the whole Evidence screen; it
 should offer to verify that evidence, and Evidence should say which jobs each skill would help.
 
+### 8.4.6 Applications (2026-12-01)
+
+Batch 2 of the Job Radar improvements: one screen for every job the user applied to, replacing the
+Applied tab on Jobs (Jobs keeps New, Interested and Skipped; `?tab=applied` redirects here).
+- **Its own tab** (Jobs · Applications · Evidence · Sources) and the same list-and-job layout as
+  Jobs: `/applications/:jobId` opens the job screen beside the list, and its back link says
+  "Applications".
+- **Two rates first, because they say whether the search works:** the interview rate (applications
+  that reached an assessment, interview or offer) and the response rate (any answer, a no
+  included). Then stage tiles (Applied, Waiting, Interviewing, Offers, Rejected, and Withdrawn when
+  there are any) that filter the list (`?stage=`), and a search box (`?q=`).
+- **"Where your interviews come from"**, folded by default: interviews out of applications by
+  source and by Shortlist's own match (Strong / Possible / Weak / Not scored), so the user can see
+  whether strong matches really do better.
+- **Each row:** company and title, applied date and source, a stage picker (16px native select,
+  Undo in the toast), a "Posting" link, and a coloured edge for the stage. Still waiting after two
+  weeks: "No reply in N weeks — worth a polite follow-up".
+- **The interview is remembered, not inferred from the current stage.** `Job.interviewedAt` is set
+  the first time an application reaches an assessment, interview or offer and kept through a
+  rejection, so "interviewed, then rejected" still counts; moving back before that stage (an undo)
+  clears it. `appliedAt` now works the same way: set on the first stage after applying (also when
+  the user jumps straight to an interview), kept through later stages, cleared if moved back to New
+  or Interested. The migration backfills `interviewedAt` for jobs already at those stages;
+  rejections from before can't be told apart from "never heard back" and stay uncounted.
+- **"Add an application"** for one made elsewhere (title, company, date applied — never in the
+  future —, the stage now, an optional link and description). Without a description nothing is
+  scored and nothing is spent (`analysisStatus = NONE`, kept out of the nightly sweep; asking to
+  score it is a 409); pasting one later scores it like an alert job. With one, it's scored like an
+  added job. A job Shortlist already has (same dedupe hash) becomes the application instead of a
+  copy; one that's already an application is a 409 that opens it.
+- **Export** to CSV (Excel and Sheets): UTF-8 with a byte-order mark, CRLF, and any cell starting
+  with `= + - @` prefixed with `'` so a company name from a posting can't run as a formula.
+- `GET /applications` has no list limit (the 200-job list cap would make the rates wrong).
+
 ### 8.6 UI audit against standard scales (2026-10-14)
 
 The user asked for a senior-designer pass over every screen, block and element, measured

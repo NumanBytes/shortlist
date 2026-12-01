@@ -318,7 +318,9 @@ function Body({ job, resume }: { job: JobDetail; resume: JobResume }) {
         </div>
       ) : resume.needsDescription ? (
         <p className="text-muted">
-          The alert only had a summary. Paste the full description above, and a resume can be tailored to it.
+          {job.source === 'manual'
+            ? 'Paste the job description above, and a resume can be tailored to it.'
+            : 'The alert only had a summary. Paste the full description above, and a resume can be tailored to it.'}
         </p>
       ) : (
         <p className="text-muted">

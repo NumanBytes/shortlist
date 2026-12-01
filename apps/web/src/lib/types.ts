@@ -171,6 +171,12 @@ export interface JobListItem {
   appliedBefore: boolean;
 }
 
+// A row on the Applications screen (docs/web-design.md §8.4.6).
+export interface ApplicationItem extends JobListItem {
+  // When it first reached an assessment, interview or offer; kept through a later rejection.
+  interviewedAt: string | null;
+}
+
 // The latest application to the same company through another job (docs/discovery.md §9.17).
 export interface PreviousApplication {
   id: string;
@@ -186,7 +192,8 @@ export interface HiddenCompany {
   hiddenJobs: number; // undecided jobs it currently keeps out of the list
 }
 
-export type AnalysisStatus = 'PENDING' | 'DONE' | 'DEFERRED' | 'FAILED';
+// NONE: nothing to score, an application added without a description.
+export type AnalysisStatus = 'PENDING' | 'DONE' | 'DEFERRED' | 'FAILED' | 'NONE';
 export type Verdict = 'APPLY' | 'STRETCH' | 'SKIP';
 export type GapSeverity = 'BLOCKING' | 'MODERATE' | 'MINOR';
 
