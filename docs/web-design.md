@@ -53,7 +53,7 @@ first job, inline details pushing the list down, no overview, no dark mode).
   job's detail page, aggregators only ([§9.6](discovery.md)). The footer keeps the source name, which the
   aggregators' terms require.
 - **"Find new jobs" (2026-10-04)** heads the New tab and the Sources page (one component,
-  `FindNewJobs`): "Last checked 2d ago" (latest `lastRunAt` among enabled board sources),
+  `FindNewJobs`): "Checked 2d ago" (was "Last checked", §8.4.7) (latest `lastRunAt` among enabled board sources),
   the nightly run's time (read from the BullMQ scheduler in Redis), a live "Checking 3
   sources…" while runs are RUNNING, a warning when no worker is running, and when the
   cooldown lets sources be checked again. The button calls the existing
@@ -113,7 +113,7 @@ the list/detail split.
     with "Have experience here? Add evidence"; Risks; the description collapsed under
     "Read more".
   - A sticky bar with **status ▾ + Open posting**. Status changes moved into a **status
-    sheet** (Shortlist / Pipeline / Closed, plus "Move back to New"), which replaced the
+    sheet** (Shortlist / Pipeline / Closed, plus "Move to New"), which replaced the
     separate Interested, I applied and Skip buttons and the stage dropdown.
 - **Resume card:** the design's states (reuse offer, tailor, tailoring, stalled, ready,
   approved, out of date, failed, deferred with a link to the budget). Re-tailoring a
@@ -334,7 +334,7 @@ proved useful in daily use; only what suits any user came back (feature batch 1 
 After the user's report that the job screen's "☆ New ⌄" button read like an action called "New",
 every screen was walked through with a realistic throwaway account. Fixed:
 - **The job bar names the next step, never the current status:** New → "Mark interested",
-  Interested → "Mark as applied", Skipped → "Move back to New"; for applied jobs the stage is what
+  Interested → "Mark as applied", Skipped → "Move to New"; for applied jobs the stage is what
   changes next, so the button reads "Stage: Interviewing ⌄" and opens the stages. The status is
   said once, under the title ("Status: New · Change"), and "Change" opens the full status sheet
   (skip, later stages, back to New). `ActionBar` / `StatusLine` in `StatusControls.tsx`.
@@ -354,6 +354,75 @@ every screen was walked through with a realistic throwaway account. Fixed:
 Left for batch 3 (gaps into evidence): a gap for a skill the user already has unverified evidence
 for still says "Have experience here? Add evidence" and links to the whole Evidence screen; it
 should offer to verify that evidence, and Evidence should say which jobs each skill would help.
+
+### 8.4.6 Applications (2026-12-01)
+
+Batch 2 of the Job Radar improvements: one screen for every job the user applied to, replacing the
+Applied tab on Jobs (Jobs keeps New, Interested and Skipped; `?tab=applied` redirects here).
+- **Its own tab** (Jobs · Applications · Evidence · Sources) and the same list-and-job layout as
+  Jobs: `/applications/:jobId` opens the job screen beside the list, and its back link says
+  "Applications".
+- **Two rates first, because they say whether the search works:** the interview rate (applications
+  that reached an assessment, interview or offer) and the response rate (any answer, a no
+  included). Then stage tiles (Applied, Waiting, Interviewing, Offers, Rejected, and Withdrawn when
+  there are any) that filter the list (`?stage=`), and a search box (`?q=`).
+- **"Where your interviews come from"**, folded by default: interviews out of applications by
+  source and by Shortlist's own match (Strong / Possible / Weak / Not scored), so the user can see
+  whether strong matches really do better.
+- **Each row:** company and title, applied date and source, a stage picker (16px native select,
+  Undo in the toast), a "Posting" link, and a coloured edge for the stage. Still waiting after two
+  weeks: "No reply in N weeks — worth a polite follow-up".
+- **The interview is remembered, not inferred from the current stage.** `Job.interviewedAt` is set
+  the first time an application reaches an assessment, interview or offer and kept through a
+  rejection, so "interviewed, then rejected" still counts; moving back before that stage (an undo)
+  clears it. `appliedAt` now works the same way: set on the first stage after applying (also when
+  the user jumps straight to an interview), kept through later stages, cleared if moved back to New
+  or Interested. The migration backfills `interviewedAt` for jobs already at those stages;
+  rejections from before can't be told apart from "never heard back" and stay uncounted.
+- **"Add an application"** for one made elsewhere (title, company, date applied — never in the
+  future —, the stage now, an optional link and description). Without a description nothing is
+  scored and nothing is spent (`analysisStatus = NONE`, kept out of the nightly sweep; asking to
+  score it is a 409); pasting one later scores it like an alert job. With one, it's scored like an
+  added job. A job Shortlist already has (same dedupe hash) becomes the application instead of a
+  copy; one that's already an application is a 409 that opens it.
+- **Export** to CSV (Excel and Sheets): UTF-8 with a byte-order mark, CRLF, and any cell starting
+  with `= + - @` prefixed with `'` so a company name from a posting can't run as a formula.
+- `GET /applications` has no list limit (the 200-job list cap would make the rates wrong).
+
+### 8.4.7 Responsiveness check (2026-12-01)
+
+Before batch 3 the user asked for a responsiveness check of every element. **Method:** a
+throwaway account with realistic data; every signed-in and public route loaded in a same-origin
+iframe at 320, 360, 375, 768, 1024 and 1440px wide, with a script that flagged a page that
+scrolls sideways, an element past the edge, clipped or ellipsised text inside a button or link,
+targets under 32px and overlapping text; then screenshots of each screen at 375, 768 and
+1280. Fixed:
+- **Applications scrolled sideways at 320 and 360px** (360 is the most common Android width):
+  the title, Export, Add and the avatar didn't fit. Export moved below the list ("Export to
+  CSV"; it's a rare action), and below 360px Add keeps only its icon. `PageHeader` now never
+  lets its actions shrink and truncates the title instead, so no header can push the page
+  sideways again.
+- **The Applications list beside a job (desktop) used screen breakpoints in a 26rem column:**
+  five stage tiles squeezed into it ("Interviewin"), and each row's date line wrapped to three
+  lines beside the stage picker. The list is a container (`@container`): five tiles from
+  32rem of its own width (`@lg:`), date beside the picker from 28rem (`@md:`). **Rule:** a
+  component that also lives in a split-view column sizes by its container, not the screen.
+- **The job screen's bar cut its labels** ("Mark inter…", "Stage: Interv…") from 375px down.
+  The buttons' `px-3` never applied (it lost to `lg`'s `px-5`; Tailwind orders same-property
+  utilities itself, so an override needs `!`). Now: 12px padding, the leading icon hides below
+  420px, "Stage:" is visually hidden there (still read out), and at 320px a label wraps to two
+  lines instead of an ellipsis. "Move back to New" became "Move to New" everywhere so it fits.
+- **A job row cut the salary off** ("Acme Inc. · Lahore, Pakistan · Rs 400,0…"): the
+  company/location/salary line now wraps to two lines.
+- **Jobs' freshness line was cut at 360px** ("Last checked 15m a…" beside "Check for new
+  jobs"): it reads "Checked 15m ago", or "Not checked yet".
+
+Left as is: at 320px a long source name in a row's footer ("via Eta Retail careers") is
+ellipsised. 320px phones are rare, and the source is repeated on the job's screen.
+
+Checked and fine at every width: Jobs (tabs, filter sheet, rows), the job screen's content
+above the bar, Evidence, Sources, Profile, the welcome page and the public pages. Tablet (768)
+gets the top bar and a single column; the split starts at `lg`.
 
 ### 8.6 UI audit against standard scales (2026-10-14)
 

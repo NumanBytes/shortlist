@@ -9,6 +9,7 @@ import { PrivacyPage } from './features/legal/PrivacyPage';
 import { RefundsPage } from './features/legal/RefundsPage';
 import { TermsPage } from './features/legal/TermsPage';
 import { JobsLayout, NoJobSelected } from './features/jobs/JobsPage';
+import { ApplicationsLayout, NoApplicationSelected } from './features/applications/ApplicationsPage';
 import { JobDetailPage } from './features/jobs/job-detail/JobDetailPage';
 import { ONBOARDING_DONE_KEY, WelcomePage } from './features/onboarding/WelcomePage';
 import { ProfilePage } from './features/profile/ProfilePage';
@@ -58,6 +59,10 @@ export function App() {
             <Route element={<JobsLayout />}>
               <Route index element={<NoJobSelected />} />
               <Route path="jobs/:jobId" element={<JobDetailPage />} />
+            </Route>
+            <Route path="applications" element={<ApplicationsLayout />}>
+              <Route index element={<NoApplicationSelected />} />
+              <Route path=":jobId" element={<JobDetailPage />} />
             </Route>
             <Route path="jobs/:jobId/resume" element={<ResumePage />} />
             <Route path="evidence" element={<ReviewPage />} />

@@ -178,7 +178,7 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
             <h3 className="line-clamp-2 text-headline leading-[21px] font-semibold tracking-[-0.01em] text-fg">
               {job.title}
             </h3>
-            <p className="truncate text-footnote text-muted">{meta}</p>
+            <p className="line-clamp-2 text-footnote text-muted">{meta}</p>
             <div className="flex flex-wrap gap-1.5 pt-1.5">
               {STAGE[job.status] && <Badge tone={STAGE[job.status]!.tone}>{STAGE[job.status]!.label}</Badge>}
               {job.match && <VerdictBadge verdict={job.match.verdict} />}
@@ -195,7 +195,8 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
                   <History className="size-3" aria-hidden="true" /> Applied here before
                 </Badge>
               )}
-              {job.isPartial && (
+              {job.analysisStatus === 'NONE' && <Badge>No description</Badge>}
+              {job.isPartial && job.jobSource?.type === 'EMAIL_INBOX' && (
                 <Badge>
                   <Mail className="size-3" aria-hidden="true" /> From alert
                 </Badge>
@@ -213,7 +214,7 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
             <span className="truncate">{source}</span>
             {/* The one time on the card: when Shortlist found it (user's choice, 2026-10-04). */}
             <time dateTime={job.discoveredAt} title={new Date(job.discoveredAt).toLocaleString()}>
-              Found {timeAgo(job.discoveredAt)}
+              {job.source === 'manual' ? 'Added' : 'Found'} {timeAgo(job.discoveredAt)}
             </time>
           </div>
           <div className="flex shrink-0 items-center">

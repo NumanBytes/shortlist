@@ -64,6 +64,7 @@ enum JobAnalysisStatus {
   DONE // requirements extracted and scored
   DEFERRED // over the nightly/monthly budget; retried next run — never silently dropped
   FAILED // the model call or its validation failed; see analysisError
+  NONE // nothing to score: an application added without a description (docs/web-design.md §8.4.6)
 }
 
 enum MatchVerdict {
@@ -432,6 +433,10 @@ model Job {
   discoveredAt DateTime  @default(now())
   lastSeenAt   DateTime  @default(now()) // bumped on every run that still lists it
   appliedAt    DateTime?
+  // When the application first reached an assessment, interview or offer. Kept if it is later
+  // rejected or withdrawn, so the interview rate counts it; cleared only when the user moves the
+  // job back before that stage (an undo). docs/web-design.md §8.4.6.
+  interviewedAt DateTime?
 
   requirements JobRequirement[]
   match        JobMatch?

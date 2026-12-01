@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronLeft, SearchX } from 'lucide-react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { PushLink } from '../../../components/PushLink';
 import { EmptyState, Skeleton, buttonStyles } from '../../../components/ui';
 import { ApiError } from '../../../lib/api';
@@ -15,7 +15,9 @@ export function JobDetailPage() {
   const { jobId = '' } = useParams();
   const [params] = useSearchParams();
   const detail = useJobDetail(jobId, true);
-  const back = `/${params.size ? `?${params}` : ''}`;
+  // The same job screen serves Jobs and Applications; back goes to the list it was opened from.
+  const fromApplications = useLocation().pathname.startsWith('/applications');
+  const back = `/${fromApplications ? 'applications' : ''}${params.size ? `?${params}` : ''}`;
   const navigate = useNavigate();
   const edge = useEdgeSwipeBack(() => {
     setNavDirection('back');
@@ -30,7 +32,7 @@ export function JobDetailPage() {
           dir="back"
           className="-ml-1 inline-flex min-h-11 items-center gap-1 text-headline font-medium text-accent-fg lg:invisible"
         >
-          <ChevronLeft className="size-5" /> Jobs
+          <ChevronLeft className="size-5" /> {fromApplications ? 'Applications' : 'Jobs'}
         </PushLink>
         {detail.data && <JobMenu job={detail.data} />}
       </div>

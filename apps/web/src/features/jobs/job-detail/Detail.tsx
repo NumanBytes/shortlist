@@ -84,7 +84,7 @@ export function Detail({ job }: { job: JobDetail }) {
           </div>
         )}
         <p className="text-caption text-muted">
-          via {where} · Found {timeAgo(job.discoveredAt)}
+          via {where} · {job.source === 'manual' ? 'Added' : 'Found'} {timeAgo(job.discoveredAt)}
           {posted && ` · ${posted.charAt(0).toUpperCase()}${posted.slice(1)}`}
         </p>
         <StatusLine job={job} />
@@ -244,6 +244,14 @@ function CompanyNotes({ job }: { job: JobDetail }) {
 // Why there's no score yet — never a silent blank (Agents.md §1.3).
 function AnalysisState({ job }: { job: JobDetail }) {
   const analyze = useAnalyzeJob();
+  // An application added without a description: there's nothing to score until one is pasted.
+  if (job.analysisStatus === 'NONE')
+    return (
+      <Card className="p-4 text-body">
+        <p className="font-medium text-fg">Not scored</p>
+        <p className="mt-1 text-muted">There's no description to score yet. Paste it below to see how well it fits.</p>
+      </Card>
+    );
   const failed = job.analysisStatus === 'FAILED';
   const pending = job.analysisStatus === 'PENDING';
   return (

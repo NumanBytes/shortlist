@@ -33,14 +33,14 @@ describe('PartialJobNotice', () => {
     expect(screen.getByText(/hasn't been scored yet/)).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Full job description'), 'too short');
-    await userEvent.click(screen.getByRole('button', { name: /Save and score again/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save and score/ }));
     expect(screen.getByText(/at least 200 characters/)).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled(); // validated before a round trip
 
     await userEvent.clear(screen.getByLabelText('Full job description'));
     await userEvent.click(screen.getByLabelText('Full job description'));
     await userEvent.paste(FULL);
-    await userEvent.click(screen.getByRole('button', { name: /Save and score again/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Save and score/ }));
     await waitFor(() => expect(fetch).toHaveBeenCalled());
     const [url, init] = fetch.mock.calls[0]!;
     expect(String(url)).toMatch(/\/jobs\/j1\/description$/);

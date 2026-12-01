@@ -26,7 +26,7 @@ export function JobMenu({ job }: { job: JobDetail }) {
   actions.push({
     label: 'Score again',
     icon: <RotateCw className="size-[18px]" />,
-    disabled: job.analysisStatus === 'PENDING',
+    disabled: job.analysisStatus === 'PENDING' || job.analysisStatus === 'NONE',
     onSelect: () =>
       analyze.mutate(job.id, {
         onSuccess: () => toast({ text: 'Scoring again with your verified skills' }),
@@ -34,7 +34,7 @@ export function JobMenu({ job }: { job: JobDetail }) {
       }),
   });
   actions.push({
-    label: skipped ? 'Move back to New' : 'Skip this job',
+    label: skipped ? 'Move to New' : 'Skip this job',
     icon: skipped ? <Undo2 className="size-[18px]" /> : <X className="size-[18px]" />,
     danger: !skipped,
     onSelect: () =>

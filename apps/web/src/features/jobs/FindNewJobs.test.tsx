@@ -39,7 +39,7 @@ describe('FindNewJobs', () => {
   it('says how fresh the list is', async () => {
     mockFetch(status());
     renderWithProviders(<FindNewJobs />);
-    expect(await screen.findByText('Last checked 2d ago')).toBeInTheDocument();
+    expect(await screen.findByText('Checked 2d ago')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Check for new jobs/ })).toHaveAttribute(
       'title',
       expect.stringMatching(/every night/),

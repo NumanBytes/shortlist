@@ -1,4 +1,4 @@
-import { Briefcase, ChevronRight, LogOut, Mail, Radar, ShieldCheck, UserRound } from 'lucide-react';
+import { Briefcase, ChevronRight, LogOut, Mail, Radar, Send, ShieldCheck, UserRound } from 'lucide-react';
 import { useClearNotificationBadge } from '../lib/hooks/useClearNotificationBadge';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
@@ -16,6 +16,12 @@ import { Segmented, Sheet } from '../components/ui';
 
 const LINKS: { to: string; label: string; icon: ReactNode; end: boolean }[] = [
   { to: '/', label: 'Jobs', icon: <Briefcase className="size-6 sm:size-5" strokeWidth={1.75} />, end: false },
+  {
+    to: '/applications',
+    label: 'Applications',
+    icon: <Send className="size-6 sm:size-5" strokeWidth={1.75} />,
+    end: false,
+  },
   {
     to: '/evidence',
     label: 'Evidence',
@@ -178,9 +184,11 @@ function AccountSheet({ open, onClose, initials }: { open: boolean; onClose: () 
 // phones — on wider screens the account button lives in the top bar instead.
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <header className="flex items-center justify-between gap-3">
-      <h1 className="text-large-title font-bold tracking-[-0.025em] text-fg">{title}</h1>
-      <div className="flex items-center gap-1">
+    // The actions never shrink; if a header still runs out of room, the title gives way rather
+    // than the page scrolling sideways (docs/web-design.md §8.4.7).
+    <header className="flex items-center justify-between gap-2">
+      <h1 className="min-w-0 truncate text-large-title font-bold tracking-[-0.025em] text-fg">{title}</h1>
+      <div className="flex shrink-0 items-center gap-1">
         {children}
         <div className="sm:hidden">
           <AccountButton />
@@ -264,7 +272,7 @@ export function AppShell() {
         <nav
           ref={tabBar}
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-border bg-glass px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden print:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-glass px-3 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden print:hidden"
         >
           {LINKS.map((l) => (
             <NavItem key={l.to} link={l} mobile to={l.to === '/' ? jobsHref : undefined} badge={badge(l)} />
