@@ -26,9 +26,10 @@ export function PrivacyPage() {
             </li>
             <li>
               <b>Your career information:</b> work history, projects, skills, evidence, education, the contact details
-              you put on your resume (such as phone, location, LinkedIn and GitHub) and the claims you never want made.
+              you put on your resume (such as phone, location, LinkedIn and GitHub), the claims you never want made, and
+              any answers you save for application forms (such as notice period, salary expectations and right to work).
               If you import a resume, its text is read in your browser, sent to us, and deleted once the import ends. To
-              score jobs and draft resumes for you. Basis: contract.
+              score jobs and draft resumes and applications for you. Basis: contract.
             </li>
             <li>
               <b>Jobs:</b> the sources you follow, the job postings found for you, their scores, the resumes drafted,

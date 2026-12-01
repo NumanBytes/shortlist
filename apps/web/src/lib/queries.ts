@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  ApplicationAnswers,
+  ApplicationAnswersInput,
   DeleteAccountInput,
   NotificationSettingsInput,
   DiscoveryPreferencesInput,
@@ -374,7 +376,24 @@ export const useSaveProject = () =>
 export const useDeleteProject = () => useCareerMutation((id: string) => api(`/projects/${id}`, { method: 'DELETE' }));
 
 // ── Profile & education (the resume header) ─────────────────────────────────
-export const profileKeys = { profile: ['profile'] as const, education: ['education'] as const };
+export const profileKeys = {
+  profile: ['profile'] as const,
+  education: ['education'] as const,
+  answers: ['application-answers'] as const,
+};
+
+// Answers for application forms (docs/resume.md §13.5), shown in every job's kit.
+export const useApplicationAnswers = () =>
+  useQuery({ queryKey: profileKeys.answers, queryFn: () => api<ApplicationAnswers>('/application-answers') });
+
+export function useSaveApplicationAnswers() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ApplicationAnswersInput) =>
+      api<ApplicationAnswers>('/application-answers', { method: 'PUT', body }),
+    onSuccess: (saved) => queryClient.setQueryData(profileKeys.answers, saved),
+  });
+}
 
 export const useProfile = () => useQuery({ queryKey: profileKeys.profile, queryFn: () => api<PublicUser>('/profile') });
 

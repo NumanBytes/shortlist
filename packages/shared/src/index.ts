@@ -22,3 +22,4 @@ export * from './notification.schema.js';
 export * from './source-catalog.schema.js';
 export * from './plans.js';
 export * from './billing.schema.js';
+export * from './application-kit.js';

@@ -156,6 +156,7 @@ model User {
   education            Education[]
   neverClaims          NeverClaim[]
   hiddenCompanies      HiddenCompany[]
+  applicationAnswers   ApplicationAnswers?
   careerImports        CareerImport[]
   pushSubscriptions    PushSubscription[]
   notifications        Notification[]
@@ -915,4 +916,22 @@ model BillingEvent {
   receivedAt DateTime @default(now())
 
   @@index([receivedAt])
+}
+
+// Answers the user gives on most application forms (docs/resume.md §13.5), written once and
+// copied into each form from the job's application kit. All the user's own words; nothing
+// generated writes here. Empty = not set.
+model ApplicationAnswers {
+  userId String @id
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  noticePeriod      String?
+  earliestStart     String?
+  expectedSalary    String?
+  currentSalary     String?
+  workAuthorization String?
+  relocation        String?
+  whyLooking        String?
+
+  updatedAt DateTime @updatedAt
 }

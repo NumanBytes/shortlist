@@ -446,7 +446,7 @@ behind the avatar); and it was a daily tab for occasional work. The user chose t
   Code, API paths and columns keep `verify`/`isVerified` (Agents.md §6.3 is unchanged: only the
   dedicated action sets it).
 - **Skills your jobs ask for** (`GET /skill-gaps`, `SkillGapsService`): the `SkillGap` rows of
-  the user's New and Interested jobs (hidden companies left out), grouped by `skillKey()`
+  the user's New and Interested jobs (hidden companies left out), grouped by `normalizeSkillName()`
   ([docs/career-data.md §7.7](career-data.md)), most-asked first, each with up to five of its
   jobs (best match first) and the user's own skill of that name with its confirmed and
   unconfirmed counts. A row offers one next step: **Confirm N** (opens and scrolls to that
@@ -464,6 +464,19 @@ behind the avatar); and it was a daily tab for occasional work. The user chose t
   your words, with "Edit what you did"); only its wording changed.
 - The evidence sheet and item moved to `components/` (Jobs uses them too); the role/last-used
   fields stack below 420px (the month field cut its year off).
+
+### 8.4.9 Application kit screen (batch 4, 2026-12-01)
+
+What the kit holds and why is [docs/resume.md §13.5](resume.md). On screen: a card under the
+job's resume card leads to `/jobs/:id/kit`, a pushed screen like the resume (no tab bar),
+back to the job. Order: **How to apply** (the one primary button: Write the email, or Open the
+posting; then "Your resume for this job"), **Answers for application forms** (label over value,
+a Copy icon per row; skill years in their own group; "Add N more answers" opens the answers
+sheet; Edit in the section heading), **Messages to send yourself** (title, when to use it, the
+subject with its own Copy, an editable text box, Copy / Open in mail app / Undo my changes). A
+line at the end says the drafts come from what's confirmed and are the user's to send. Saved
+answers are also under Profile → **Applying** ("1 of 7 saved"). Placeholders are generic, never
+one country's ("60,000 a year", not a currency of one user's; Agents.md §2.1).
 
 ### 8.6 UI audit against standard scales (2026-10-14)
 

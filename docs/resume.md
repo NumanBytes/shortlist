@@ -175,13 +175,41 @@ approved, reused or saved as a PDF from the app until it is tailored again. Veri
 and `JobResume` ([§5.2](architecture.md)). Many jobs can share one variant, and "what did I send Kwanso?" is
 answered by the job's `JobResume`.
 
-### 13.5 The application kit (planned)
+### 13.5 The application kit (built 2026-12-01, batch 4)
 
-Per job, ready for the user to submit themselves: the tailored (or reused) PDF; for
-"send your CV to <email>" postings, a drafted email opened in the user's own mail app
-(`mailto:` with subject/body; the user attaches/sends); drafted answers to common
-screening questions (years of experience computed from verified dates); outreach and
-follow-up drafts.
+Per job, everything the user needs to apply themselves (Agents.md §1.2: Shortlist prepares,
+the user sends). A card under the job's resume ("Application kit") opens `/jobs/:id/kit`.
+
+- **Built by code, not a model** (`buildApplicationKit()`, `packages/shared/src/application-kit.ts`,
+  run in the browser). Rejected: a Sonnet-written cover letter. It would cost a plan unit per job
+  and need the resume's truthfulness checks; a template filled from confirmed data is free and
+  can't claim anything the user hasn't confirmed. A model-polished version can come later,
+  through `ResumeWriter`-style checks.
+- **How to apply:** a posting that gives an email address ("send your CV to …", first address
+  that isn't no-reply/privacy, `applyRoute()`) gets **Write the email**: a `mailto:` with the
+  subject and the cover note. The user's mail app opens; they attach the resume PDF and send.
+  Otherwise **Open the posting**. Always a link to the job's resume.
+- **Answers for application forms**, each with Copy:
+  - computed: experience (union of role dates, "About 2.5 years of paid work", in half years),
+    current role, location, education, email, phone, LinkedIn, GitHub;
+  - years with the skills this job asks for: only requirements matched to a skill with
+    **confirmed** evidence (exposure-level excluded); paid work from COMMERCIAL evidence, with
+    years from the roles that evidence is linked to; otherwise "In my own projects";
+  - the user's saved answers (`ApplicationAnswers`, one row per user, `GET`/`PUT
+    /application-answers`, all optional, ≤500 chars, empty clears): notice period, earliest
+    start, expected and current salary, right to work, relocation, why I'm looking. Edited from
+    the kit or Profile → Applying. Unset ones are offered as "Add N more answers".
+- **Messages**, editable on screen (edits aren't saved), with Copy, and **Open in mail app**
+  when the posting gave an email:
+  - **Cover note:** the role; confirmed paid-work skills the job asks for ("In paid work I've
+    used React and TypeScript, which this role asks for."), own-project skills separately;
+    years and current role; one thing the user did, **quoted in their own words** (the
+    strongest confirmed item for the most important matched skill); signature from Profile.
+  - **Follow-up** for one to two weeks later, dated from `appliedAt` when known.
+  - **LinkedIn note** (≤300 characters, LinkedIn's connection-note limit, with a counter).
+- **Truthfulness:** a skill on the never-claim list is never named (PAID_WORK terms never as paid
+  work), and a quoted item that mentions one is skipped. Unconfirmed evidence names nothing.
+- **Privacy:** saved answers are in the account export and on the privacy page.
 
 ### 13.6 Notifications (built 2026-10-13)
 

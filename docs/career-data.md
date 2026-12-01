@@ -159,7 +159,7 @@ first onboarding step, [docs/discovery.md §9.13](discovery.md)) lets any user s
 
 A job's requirement and the user's skill are often spelled differently ("Node.js" / "NodeJS" /
 "node js"). Wherever Shortlist matches a job's gap to the user's skill (Skills your jobs ask for,
-a gap's "Confirm what you have"), it compares `skillKey()` (`packages/shared/src/skill.schema.ts`):
-lowercase, letters and digits only, with `+` and `#` kept so C, C++ and C# stay apart. It's for
-matching only; names are stored and shown as written. The model's own mapping of requirements
-to skills (by ref, [docs/ai-scoring.md §12](ai-scoring.md)) doesn't use it.
+a gap's "Confirm what you have"), it compares `normalizeSkillName()` (`packages/shared/src/scoring.ts`, the same function
+scoring uses to promote exact-name matches): case, punctuation and spaces ignored, `+` and `#`
+kept so C, C++ and C# stay apart, a trailing "js" dropped ("React.js" = "React") and a plural
+"s" ("REST APIs" = "REST API"). It's for matching only; names are stored and shown as written.
