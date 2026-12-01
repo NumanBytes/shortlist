@@ -113,4 +113,49 @@ describe('JobRow', () => {
     row({ ...job, redFlags: ['asks for a registration fee'] });
     expect(screen.getByText('Possible scam')).toBeInTheDocument();
   });
+
+  it('flags a company the user already applied to', () => {
+    row({ ...job, appliedBefore: true });
+    expect(screen.getByText('Applied here before')).toBeInTheDocument();
+  });
+
+  it('hides the company from the row menu, with Undo', async () => {
+    const fetchMock = mockFetch({ id: 'h1', name: job.company, createdAt: '2026-12-01T00:00:00Z' });
+    row();
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('button', { name: `Hide ${job.company}` }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/hidden-companies$/),
+        expect.objectContaining({ method: 'POST', body: JSON.stringify({ company: job.company }) }),
+      ),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/hidden-companies\/h1$/),
+        expect.objectContaining({ method: 'DELETE' }),
+      ),
+    );
+  });
+
+  it('marks a job applied from the row menu — it only records what the user did', async () => {
+    const fetchMock = mockFetch({ ...job, status: 'APPLIED' });
+    row();
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mark as applied' }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(/\/jobs\/j1$/),
+        expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ status: 'APPLIED' }) }),
+      ),
+    );
+  });
+
+  // One green tick for "Rejected" and "Offer" alike said nothing (QA, 2026-12-01).
+  it('shows where an application stands', () => {
+    row({ ...job, status: 'REJECTED' });
+    expect(screen.getByText('Rejected')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Applied')).not.toBeInTheDocument();
+  });
 });

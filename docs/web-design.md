@@ -296,6 +296,65 @@ PWA that is a blank screen with no address bar and no way back but force-quittin
   Query. The boundary only catches bugs that throw during render.
 
 
+### 8.4.5 Finding jobs faster (2026-12-01)
+
+Brought over from the builder's personal Job Radar, which grew out of Shortlist and kept what
+proved useful in daily use; only what suits any user came back (feature batch 1 of 4).
+- **One search box and one "Filter & sort" button** above the tabs, not rows of controls, so the
+  list stays the first thing on a phone. Search matches every word against title, company and
+  location (`?q=`), and waits 250 ms after typing before it changes the URL and the request.
+- **The sheet** (`JobFilters.tsx`) holds the sort (By day / Best match, moved out of the list
+  header), work mode, "Salary listed", and when the job was found (last 24 hours, 3, 7 or 30 days:
+  rolling windows, so no time zone is needed). Each choice applies at once behind the sheet; Done
+  only closes it, Clear all resets everything. The button shows how many filters are on.
+- **Every active filter is a pill** under the search, removable with its ✕.
+- **One row of tabs, not two** (the user's report, 2026-12-01, the same problem the Job Radar had):
+  the status tabs (New, Interested, Applied, Skipped) each held a second row of verdict chips
+  (All, Apply, Stretch, Skip), and "Skip" meant a verdict, a tab and a button at once. The match
+  filter moved into the sheet as **Match** (with counts for the current tab) and shows as a pill
+  when on; weak matches still fold under "Weak matches, all days" when it's off. Superseded: the
+  inline verdict chips of §8.4.1 and audit item J5.
+- **Verdicts are named for the fit, never an action:** Strong match / Possible match / Weak match
+  (`VERDICT_LABEL`), on the badge, the sheet and the pills. The enum stays APPLY / STRETCH / SKIP;
+  push notifications already said "strong match". "Skip" now only means something the user did.
+  The count under the tabs says "N jobs", not "N matches".
+- **Filters are server-side and shared with the tab counts** (`JobCountsQuerySchema` takes the
+  same fields), so a tab never shows a number its list can't show. All of it is in the URL
+  (`q`, `mode`, `salary`, `found`, `sort`), like the rest of the list state.
+- **Nothing matches** is its own empty state, with "Clear search and filters", never the
+  "You're all caught up" message.
+- **A "···" menu on every job row** (Mark as applied, Hide the company). Swipes and the row's
+  buttons stay; the menu gives keyboard and mouse users the same moves, and the less common ones.
+- **"Applied here before"** badge on a job still to decide on (New, Interested, Skipped) from a
+  company the user applied to through another job; the job screen names that application, its
+  stage and date, and links to it. Companies match by `normalizeCompany()`, as in dedupe.
+
+#### Audit of every screen as a user, product owner and tester (2026-12-01)
+
+After the user's report that the job screen's "☆ New ⌄" button read like an action called "New",
+every screen was walked through with a realistic throwaway account. Fixed:
+- **The job bar names the next step, never the current status:** New → "Mark interested",
+  Interested → "Mark as applied", Skipped → "Move back to New"; for applied jobs the stage is what
+  changes next, so the button reads "Stage: Interviewing ⌄" and opens the stages. The status is
+  said once, under the title ("Status: New · Change"), and "Change" opens the full status sheet
+  (skip, later stages, back to New). `ActionBar` / `StatusLine` in `StatusControls.tsx`.
+- **Applied jobs show their stage on the row** (Applied, Assessment, Interviewing, Offer,
+  Rejected, Withdrawn). The green tick it replaced looked the same for a rejection and an offer.
+- **Users see their plan in its own units, never dollars.** The top of Sources shows the plan
+  (jobs scored, tailored resumes, "Plan" link), jobs this week and sources watched; the tailor
+  buttons say "· 4 left" instead of "~$0.03"; Settings' group is "Scoring and resumes" (daily
+  scoring limit, reuse threshold). The dollar allowance, this month's spend and the Budget group
+  are the operator's safety net (an admin sets them, Agents.md §2.1), so only admins see them.
+  `usePlanUnits()`, `components/Meter.tsx`.
+- **No sources, no promise:** Jobs said "Last checked never · Checked automatically" when nothing
+  could be checked; it now says "No sources yet, so nothing is checked for new jobs" with
+  "Add sources".
+- A strength that doesn't split into requirement and skill no longer draws an empty badge.
+
+Left for batch 3 (gaps into evidence): a gap for a skill the user already has unverified evidence
+for still says "Have experience here? Add evidence" and links to the whole Evidence screen; it
+should offer to verify that evidence, and Evidence should say which jobs each skill would help.
+
 ### 8.6 UI audit against standard scales (2026-10-14)
 
 The user asked for a senior-designer pass over every screen, block and element, measured

@@ -5,10 +5,13 @@ import { Link } from 'react-router';
 import { PageHeader } from '../../layout/AppShell';
 import { CatalogBrowser } from './CatalogBrowser';
 import { GmailCard } from './GmailCard';
+import { HiddenCompanies } from './HiddenCompanies';
+import { Meter } from '../../components/Meter';
 import { useToast } from '../../components/Toast';
 import { Badge, Button, Card, IconButton, SectionLabel, Sheet, Skeleton, Switch, TextField } from '../../components/ui';
 import { providerLabel, timeAgo } from '../../lib/format';
 import {
+  useProfile,
   useAiUsage,
   useDiscoveryStatus,
   useAddSource,
@@ -25,9 +28,12 @@ const needsAttention = (s: DiscoverySource) =>
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 // What AI costs (docs/ai-scoring.md §12.3) — the budget itself is changed on Profile.
+// The top of Sources: what the plan has left, in its own units, and what the sources found
+// this week. Dollars are the operator's cost and only admins see them (docs/web-design.md §8.4.5).
 function SpendTiles() {
   const usage = useAiUsage();
   const status = useDiscoveryStatus();
+  const isAdmin = useProfile().data?.role === 'ADMIN';
   // The month name, read once (calling Date during render isn't pure).
   const [month] = useState(() => new Date().toLocaleString(undefined, { month: 'long' }));
   if (usage.isPending) return <Skeleton className="h-40 w-full rounded-lg" />;
@@ -35,41 +41,43 @@ function SpendTiles() {
   const u = usage.data;
   return (
     <div className="space-y-2.5">
-      <Card className="space-y-1 px-4 py-3.5">
+      <Card className="space-y-3 px-4 py-3.5">
         <div className="flex items-baseline justify-between">
-          <p className="text-footnote text-muted">AI spend · {month}</p>
+          <p className="text-footnote text-muted">
+            {u.plan.label} plan · {u.plan.period === 'trial' ? 'one-time trial' : month}
+          </p>
           <Link to="/profile?tab=settings" className="-my-3 py-3 text-footnote font-medium text-accent-fg">
-            Budget
+            Plan
           </Link>
         </div>
-        <p className="text-title font-bold tracking-[-0.03em] text-fg tabular-nums">
-          {money(u.monthToDateUsd)}{' '}
-          <span className="text-footnote font-medium tracking-normal text-muted">
-            of {money(u.settings.monthlyBudgetUsd)}
-          </span>
-        </p>
-        <progress
-          aria-label="Monthly budget used"
-          max={Math.max(u.settings.monthlyBudgetUsd, 0.01)}
-          value={Math.min(u.monthToDateUsd, u.settings.monthlyBudgetUsd)}
-          className={`mt-1.5 block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-surface-2 [&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-surface-2 [&::-webkit-progress-value]:rounded-full ${
-            u.monthToDateUsd >= u.settings.monthlyBudgetUsd * 0.9
-              ? '[&::-moz-progress-bar]:bg-danger [&::-webkit-progress-value]:bg-danger'
-              : '[&::-moz-progress-bar]:bg-accent [&::-webkit-progress-value]:bg-accent'
-          }`}
-        />
+        <Meter label="Jobs scored" {...u.plan.scoredJobs} />
+        <Meter label="Tailored resumes" {...u.plan.tailoredResumes} />
       </Card>
       <div className="grid grid-cols-2 gap-2.5">
-        <Card className="space-y-1 px-4 py-3.5">
-          <p className="text-footnote text-muted">Today</p>
-          <p className="text-title font-bold tracking-[-0.03em] text-fg tabular-nums">{money(u.last24hUsd)}</p>
-        </Card>
         <Card className="space-y-1 px-4 py-3.5">
           <p className="text-footnote text-muted">Jobs this week</p>
           <p className="text-title font-bold tracking-[-0.03em] text-fg tabular-nums">
             {status.data?.jobsThisWeek ?? '–'}
           </p>
         </Card>
+        {isAdmin ? (
+          <Card className="space-y-1 px-4 py-3.5">
+            <p className="text-footnote text-muted">AI spend · {month}</p>
+            <p className="text-title font-bold tracking-[-0.03em] text-fg tabular-nums">
+              {money(u.monthToDateUsd)}{' '}
+              <span className="text-footnote font-medium tracking-normal text-muted">
+                of {money(u.settings.monthlyBudgetUsd)}
+              </span>
+            </p>
+          </Card>
+        ) : (
+          <Card className="space-y-1 px-4 py-3.5">
+            <p className="text-footnote text-muted">Sources watched</p>
+            <p className="text-title font-bold tracking-[-0.03em] text-fg tabular-nums">
+              {status.data?.enabledSources ?? '–'}
+            </p>
+          </Card>
+        )}
       </div>
     </div>
   );
@@ -408,6 +416,8 @@ export function SourcesPage() {
         </SectionLabel>
         <GmailCard />
       </section>
+
+      <HiddenCompanies />
     </main>
   );
 }

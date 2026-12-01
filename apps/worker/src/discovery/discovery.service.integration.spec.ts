@@ -102,6 +102,18 @@ describe('DiscoveryService.runSource', () => {
     expect(after.lastRunStatus).toBe('SUCCESS');
   });
 
+  it("doesn't store postings from a company the user hid, under any spelling", async () => {
+    const source = await newSource();
+    await prisma.hiddenCompany.create({ data: { userId: source.userId, name: 'Acme', key: 'acme' } });
+    const { service } = serviceWith(async () => [
+      posting({ company: 'ACME Inc.' }),
+      posting({ company: 'Beta Labs', title: 'React Developer' }),
+    ]);
+    expect((await service.runSource(source.id)).jobsNew).toBe(1);
+    const jobs = await prisma.job.findMany({ where: { jobSourceId: source.id }, select: { company: true } });
+    expect(jobs).toEqual([{ company: 'Beta Labs' }]);
+  });
+
   it('does not duplicate jobs across runs, and bumps lastSeenAt', async () => {
     const source = await newSource();
     const same = posting();

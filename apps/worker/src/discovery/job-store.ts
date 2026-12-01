@@ -1,5 +1,5 @@
 import type { PrismaService } from '../prisma/prisma.service.js';
-import { dedupeHash } from '@shortlist/shared/node';
+import { dedupeHash, normalizeCompany } from '@shortlist/shared/node';
 import type { Posting } from './types.js';
 
 export interface StoreItem {
@@ -30,12 +30,20 @@ export async function storeJobs(prisma: PrismaService, ctx: StoreContext, items:
   if (items.length === 0) return { newJobIds: [], completedJobIds: [] };
   const { userId } = ctx;
 
+  // Companies the user hid (docs/discovery.md §9.17) are skipped before anything is stored, so
+  // they cost no scoring either.
+  const hidden = new Set(
+    (await prisma.hiddenCompany.findMany({ where: { userId }, select: { key: true } })).map((h) => h.key),
+  );
+
   // The same posting can appear twice within one source; keep the first.
   const byHash = new Map<string, StoreItem>();
   for (const item of items) {
+    if (hidden.has(normalizeCompany(item.posting.company))) continue;
     const hash = dedupeHash(item.posting.company, item.posting.title);
     if (!byHash.has(hash)) byHash.set(hash, item);
   }
+  if (byHash.size === 0) return { newJobIds: [], completedJobIds: [] };
   const existing = await prisma.job.findMany({
     where: { userId, dedupeHash: { in: [...byHash.keys()] } },
     select: { id: true, dedupeHash: true, isPartial: true, salary: true },

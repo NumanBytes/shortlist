@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ExternalLink, Star } from 'lucide-react';
+import { Check, ChevronDown, ExternalLink, Send, Star, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '../../../components/Toast';
 import { Button, Sheet, buttonStyles } from '../../../components/ui';
@@ -17,25 +17,67 @@ const STATUS_LABEL: Record<JobStatus, string> = {
   WITHDRAWN: 'Withdrawn',
 };
 
-// The status button (opens the status sheet) and "Open posting" — Shortlist never
+const PIPELINE: JobStatus[] = ['APPLIED', 'ASSESSMENT', 'INTERVIEWING', 'OFFER', 'REJECTED', 'WITHDRAWN'];
+
+// The job's bottom bar (docs/web-design.md §8.4.5): the next step for where the job is, then
+// "Open posting". The left button always says what it does ("Mark interested"), never the
+// status the job is in: a button reading "☆ New" looked like it did "New". Shortlist never
 // submits; the user applies on the original posting.
 export function ActionBar({ job }: { job: JobDetail }) {
   const [open, setOpen] = useState(false);
-  const starred = job.status !== 'DISCOVERED' && job.status !== 'SKIPPED';
+  const setStatus = useSetJobStatus();
+  const toast = useToast();
+  const quick = (status: JobStatus, text: string) =>
+    setStatus.mutate(
+      { id: job.id, status },
+      {
+        onSuccess: () =>
+          toast({
+            text,
+            action: { label: 'Undo', onClick: () => setStatus.mutate({ id: job.id, status: job.status }) },
+          }),
+        onError: (err) => toast({ text: err.message, tone: 'error' }),
+      },
+    );
+  const inPipeline = PIPELINE.includes(job.status);
+  const next =
+    job.status === 'DISCOVERED'
+      ? {
+          label: 'Mark interested',
+          icon: <Star className="size-5" />,
+          run: () => quick('INTERESTED', 'Marked interested'),
+        }
+      : job.status === 'INTERESTED'
+        ? {
+            label: 'Mark as applied',
+            icon: <Send className="size-5" />,
+            run: () => quick('APPLIED', 'Marked as applied'),
+          }
+        : job.status === 'SKIPPED'
+          ? {
+              label: 'Move back to New',
+              icon: <Undo2 className="size-5" />,
+              run: () => quick('DISCOVERED', 'Moved back to New'),
+            }
+          : // Applied and later: the stage itself is what changes next, so the button names it.
+            {
+              label: `Stage: ${STATUS_LABEL[job.status]}`,
+              icon: <ChevronDown className="size-4 text-muted" />,
+              run: () => setOpen(true),
+            };
   return (
     <div className="grid grid-cols-2 gap-2">
       <Button
         size="lg"
         variant="secondary"
-        // No posting link: the status button takes the whole bar (UI audit D1).
-        className={`px-3 ${job.sourceUrl ? '' : 'col-span-2'}`}
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-        aria-label={`Status: ${STATUS_LABEL[job.status]}. Change status`}
+        // No posting link: this button takes the whole bar (UI audit D1).
+        className={`px-3 ${job.sourceUrl ? '' : 'col-span-2'} ${inPipeline ? 'flex-row-reverse' : ''}`}
+        onClick={next.run}
+        disabled={setStatus.isPending}
+        aria-haspopup={inPipeline ? 'dialog' : undefined}
       >
-        <Star className={`size-5 ${starred ? 'fill-stretch text-stretch' : ''}`} />
-        <span className="truncate">{STATUS_LABEL[job.status]}</span>
-        <ChevronDown className="size-4 text-muted" />
+        {next.icon}
+        <span className="truncate">{next.label}</span>
       </Button>
       {job.sourceUrl ? (
         // rel="noopener" but not "noreferrer": aggregators ask for referral traffic.
@@ -45,6 +87,32 @@ export function ActionBar({ job }: { job: JobDetail }) {
       ) : null}
       <StatusSheet job={job} open={open} onClose={() => setOpen(false)} />
     </div>
+  );
+}
+
+// Where the job is, said once, with the one way to move it anywhere (skip it, mark a later
+// stage, move it back): under the job's title, not on a button.
+export function StatusLine({ job }: { job: JobDetail }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <p className="flex items-center gap-1.5 text-footnote text-muted">
+      <span>
+        Status: <span className="font-medium text-fg">{STATUS_LABEL[job.status]}</span>
+        {job.appliedAt && PIPELINE.includes(job.status) && (
+          <> · applied {new Date(job.appliedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</>
+        )}
+      </span>
+      <span aria-hidden="true">·</span>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        className="-my-2 py-2 font-semibold text-accent-fg hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        Change
+      </button>
+      <StatusSheet job={job} open={open} onClose={() => setOpen(false)} />
+    </p>
   );
 }
 

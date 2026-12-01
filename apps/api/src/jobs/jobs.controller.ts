@@ -32,7 +32,7 @@ export class JobsController {
   // Before ':id', or Nest would read "counts" as a job id.
   @Get('counts')
   counts(@CurrentUser() user: AuthUser, @Query(new ZodValidationPipe(JobCountsQuerySchema)) query: JobCountsQuery) {
-    return this.jobs.counts(user.id, query.sourceId);
+    return this.jobs.counts(user.id, query);
   }
 
   @Get(':id')

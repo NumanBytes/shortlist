@@ -24,7 +24,7 @@ export function PartialJobNotice({ job }: { job: JobDetail }) {
               : "It hasn't been scored yet. "}
             {canPaste
               ? 'Paste the full description from the posting to score it properly and tailor a resume.'
-              : 'Mark it Interested to paste the full description.'}
+              : 'Mark it interested to paste the full description.'}
           </p>
           {canPaste && <PasteForm job={job} />}
         </div>

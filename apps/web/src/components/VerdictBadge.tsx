@@ -1,14 +1,16 @@
+import { VERDICT_LABEL } from '../lib/format';
 import type { Verdict } from '../lib/types';
 import { Badge, type Tone } from './ui';
 
 const TONE: Record<Verdict, Tone> = { APPLY: 'apply', STRETCH: 'stretch', SKIP: 'skip' };
 
-// The verdict as the design's uppercase tag (APPLY / STRETCH / SKIP), same on list and detail.
+// The verdict as a tag ("Strong match"), same on list and detail. Named for the fit, not an
+// action, so it never reads like the Skip button or the Skipped tab (docs/web-design.md §8.4.5).
 export function VerdictBadge({ verdict, score }: { verdict: Verdict; score?: number }) {
   return (
-    <Badge tone={TONE[verdict]} className="font-semibold tracking-[0.04em]">
+    <Badge tone={TONE[verdict]} className="font-semibold">
       {score !== undefined && <span className="tabular-nums">{score} · </span>}
-      {verdict}
+      {VERDICT_LABEL[verdict]}
     </Badge>
   );
 }

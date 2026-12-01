@@ -65,11 +65,15 @@ export function Strengths({ strengths }: { strengths: string[] }) {
           return (
             <li key={s} className="px-4 py-3 text-body">
               <p className="text-fg">{p.requirement}</p>
-              <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-caption text-muted">
-                <CornerDownRight className="size-4 shrink-0" aria-hidden="true" />
-                <Badge tone="accent">{p.skill}</Badge>
-                {p.evidence && <span>{p.evidence}</span>}
-              </p>
+              {/* A line that doesn't split into requirement and skill shows as written, never
+                  with an empty badge under it. */}
+              {p.skill && (
+                <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-caption text-muted">
+                  <CornerDownRight className="size-4 shrink-0" aria-hidden="true" />
+                  <Badge tone="accent">{p.skill}</Badge>
+                  {p.evidence && <span>{p.evidence}</span>}
+                </p>
+              )}
             </li>
           );
         })}

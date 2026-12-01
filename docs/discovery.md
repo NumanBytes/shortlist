@@ -424,6 +424,25 @@ catalog an admin curates, and users follow from it.
   are never changed. The `source_catalog` migration itself inserts the remote boards, so a fresh
   server's onboarding has boards to follow before anyone runs the seed.
 
+### 9.17 Hidden companies (built 2026-12-01)
+
+"Hide <company>" on a job row or the job screen; listed under Sources → Hidden companies with
+"Show again". From the builder's Job Radar (docs/web-design.md §8.4.5).
+- **Stored once per company**, `HiddenCompany { userId, name, key }`, unique on the user and
+  `key = normalizeCompany(name)`, so "Acme Inc." and "ACME" are one company. Hiding again under
+  another spelling returns the same row.
+- **Hiding changes no job.** The Jobs list and its counts leave out the company's jobs that are
+  still to decide on (New and Interested) when they read them; applied, skipped and closed jobs
+  stay where the user put them. Showing the company again brings every job straight back, which is
+  what makes Undo safe. The key isn't stored on `Job`: the API normalizes the user's distinct
+  company names (a few hundred at most) and filters on the exact names that match.
+- **Discovery and email alerts skip it** in `storeJobs()`, before anything is stored, so a hidden
+  company costs no scoring. Unhiding doesn't fetch what was skipped; the next run finds what's
+  still listed.
+- **Not automatic.** The Radar also hid a company after two applications with no reply; that
+  would surprise most users, so Shortlist only hides what the user asks it to.
+- In the data export, and named on the privacy page ("the companies you hide").
+
 ## 11. Manual job intake — "Add a job" (planned 2026-10-02, built 2026-10-14)
 
 The universal fallback for everything automatic discovery can't reach: WhatsApp groups,

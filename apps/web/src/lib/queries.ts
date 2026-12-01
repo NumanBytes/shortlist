@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   DeleteAccountInput,
   NotificationSettingsInput,
@@ -24,6 +24,7 @@ import type {
   CatalogQuery,
   UpdateCatalogEntryInput,
   PaidPlan,
+  JobFilters,
 } from '@shortlist/shared';
 import { api } from './api';
 import type {
@@ -53,6 +54,7 @@ import type {
   GmailStatus,
   JobResume,
   LegalInfo,
+  HiddenCompany,
 } from './types';
 
 export const keys = {
@@ -118,8 +120,9 @@ export const useUpdateEvidence = () =>
 // ── Jobs & discovery ─────────────────────────────────────────────────────────
 export const jobKeys = {
   all: ['jobs'] as const,
-  list: (status?: JobStatus, sort: JobSort = 'day', sourceId?: string) =>
-    ['jobs', 'list', status ?? 'all', sort, sourceId ?? 'any'] as const,
+  list: (status: JobStatus | undefined, sort: JobSort, filters: JobFilters) =>
+    ['jobs', 'list', status ?? 'all', sort, filters] as const,
+  hiddenCompanies: ['jobs', 'hidden-companies'] as const,
   detail: (id: string) => ['jobs', 'detail', id] as const,
   sources: ['discovery', 'sources'] as const,
   discoveryStatus: ['discovery', 'status'] as const,
@@ -130,23 +133,57 @@ export const jobKeys = {
 // newest-first list). 'score': best match across every day.
 export type JobSort = 'day' | 'score';
 
-export const useJobs = (status?: JobStatus, sort: JobSort = 'day', sourceId?: string) =>
+// The list's filters as query parameters (docs/web-design.md §8.4.5); unset ones are left out.
+function filterParams(filters: JobFilters, q = new URLSearchParams()) {
+  for (const [k, v] of Object.entries(filters)) if (v) q.set(k, String(v));
+  return q;
+}
+
+export const useJobs = (status: JobStatus | undefined, sort: JobSort, filters: JobFilters) =>
   useQuery({
-    queryKey: jobKeys.list(status, sort, sourceId),
+    queryKey: jobKeys.list(status, sort, filters),
     queryFn: () => {
-      const q = new URLSearchParams({ sort: sort === 'day' ? 'recent' : 'score' });
+      const q = filterParams(filters, new URLSearchParams({ sort: sort === 'day' ? 'recent' : 'score' }));
       if (status) q.set('status', status);
-      if (sourceId) q.set('sourceId', sourceId);
       return api<JobListItem[]>(`/jobs?${q}`);
     },
+    // Typing in the search box changes the key on every keystroke; keep showing the last
+    // list until the new one arrives instead of flashing the skeleton.
+    placeholderData: keepPreviousData,
   });
 
-// Jobs per status, for the tab counts. Under jobKeys.all, so every status change refreshes it.
-export const useJobCounts = (sourceId?: string) =>
+// Jobs per status, for the tab counts, under the list's filters. Under jobKeys.all, so every
+// status change refreshes it.
+export const useJobCounts = (filters: JobFilters) =>
   useQuery({
-    queryKey: ['jobs', 'counts', sourceId ?? 'any'] as const,
-    queryFn: () => api<Partial<Record<JobStatus, number>>>(`/jobs/counts${sourceId ? `?sourceId=${sourceId}` : ''}`),
+    queryKey: ['jobs', 'counts', filters] as const,
+    queryFn: () => {
+      const q = filterParams(filters);
+      return api<Partial<Record<JobStatus, number>>>(`/jobs/counts${q.size ? `?${q}` : ''}`);
+    },
+    placeholderData: keepPreviousData,
   });
+
+// "Hide this company" (docs/discovery.md §9.17). Under jobKeys.all: hiding changes every list.
+export const useHiddenCompanies = () =>
+  useQuery({ queryKey: jobKeys.hiddenCompanies, queryFn: () => api<HiddenCompany[]>('/hidden-companies') });
+
+export function useHideCompany() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (company: string) =>
+      api<Omit<HiddenCompany, 'hiddenJobs'>>('/hidden-companies', { method: 'POST', body: { company } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: jobKeys.all }),
+  });
+}
+
+export function useUnhideCompany() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api(`/hidden-companies/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: jobKeys.all }),
+  });
+}
 
 export function useAnalyzeJob() {
   const queryClient = useQueryClient();

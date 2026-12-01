@@ -48,7 +48,13 @@ export function postedLabel(job: Pick<JobListItem, 'source' | 'postedAt' | 'jobS
   return `posted ${timeAgo(job.postedAt)}`;
 }
 
-export const VERDICT_LABEL: Record<Verdict, string> = { APPLY: 'Apply', STRETCH: 'Stretch', SKIP: 'Skip' };
+// How well a job fits, never an action: "Skip" is only something the user does
+// (docs/web-design.md §8.4.5). The enum values stay APPLY / STRETCH / SKIP.
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  APPLY: 'Strong match',
+  STRETCH: 'Possible match',
+  SKIP: 'Weak match',
+};
 
 // "0:42", "12:05" — how long something has been waiting.
 export function elapsed(sinceIso: string | null, now = Date.now()): string {
@@ -167,3 +173,10 @@ export function deviceName(userAgent: string | null): string {
                 : null;
   return os ? `${browser} on ${os}` : browser;
 }
+
+// A company name to end a sentence with: "Acme Inc." then a full stop would read "Acme Inc..".
+export const inSentence = (name: string) => name.replace(/\.+$/, '');
+
+// "13 Nov 2026": a date the user reads, never a locale's 11/13/2026 that reads differently by country.
+export const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
