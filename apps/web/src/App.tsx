@@ -14,6 +14,7 @@ import { JobDetailPage } from './features/jobs/job-detail/JobDetailPage';
 import { ONBOARDING_DONE_KEY, WelcomePage } from './features/onboarding/WelcomePage';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { ResumePage } from './features/resume/ResumePage';
+import { KitPage } from './features/kit/KitPage';
 import { SourcesPage } from './features/sources/SourcesPage';
 import { AppShell } from './layout/AppShell';
 import { useOnboarding } from './lib/queries';
@@ -65,6 +66,7 @@ export function App() {
               <Route path=":jobId" element={<JobDetailPage />} />
             </Route>
             <Route path="jobs/:jobId/resume" element={<ResumePage />} />
+            <Route path="jobs/:jobId/kit" element={<KitPage />} />
             <Route path="experience" element={<ExperiencePage />} />
             {/* Evidence became Experience (docs/web-design.md §8.4.8); old links keep working. */}
             <Route path="evidence" element={<KeepQuery to="/experience" />} />

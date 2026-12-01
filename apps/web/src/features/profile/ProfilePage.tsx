@@ -10,6 +10,7 @@ import { Budget } from './Budget';
 import { PlanCard } from './PlanCard';
 import { ClockAndPaper } from './ClockAndPaper';
 import { JobSearch } from './JobSearch';
+import { FormAnswers } from './FormAnswers';
 import { ContactForm } from './ContactForm';
 import { Notifications } from './Notifications';
 import { YourData } from './YourData';
@@ -56,6 +57,7 @@ export function ProfilePage() {
 
       {profile.data ? <Identity profile={profile.data} /> : <Skeleton className="mx-auto h-40 w-64" />}
       <JobSearch />
+      <FormAnswers />
       <Notifications />
       <ClockAndPaper />
       <PlanCard />

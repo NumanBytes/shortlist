@@ -2,6 +2,7 @@ import { AlertTriangle, ChevronDown, EyeOff, History, Info, RotateCw } from 'luc
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { PartialJobNotice } from '../PartialJobNotice';
 import { ResumeSection } from '../../resume/ResumeSection';
+import { KitCard } from './KitCard';
 import { ScoreRing } from '../../../components/ScoreRing';
 import { VerdictBadge } from '../../../components/VerdictBadge';
 import { Badge, Button, Card } from '../../../components/ui';
@@ -117,6 +118,7 @@ export function Detail({ job }: { job: JobDetail }) {
       {job.isPartial && <PartialJobNotice job={job} />}
 
       <ResumeSection job={job} />
+      <KitCard job={job} />
 
       {m && (
         <>

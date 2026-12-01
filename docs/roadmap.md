@@ -65,14 +65,16 @@ designed with the user 2026-10-12).
   sandbox. To go live: a domain, a public pricing page, terms and a privacy policy, then Paddle's
   account review.
 - Phase 5: job alerts by email forwarding (needs a domain and an inbound-mail service).
-- Phase 6: the application kit ([§13.5](resume.md)) — the biggest gap against Job Radar.
+- ~~Phase 6: the application kit~~ — built 2026-12-01 as batch 4 ([§13.5](resume.md)).
 - **From the Job Radar (2026-12-01), four batches:** ~~1, finding jobs faster~~ — built
   2026-12-01 (`feat/find-faster`, [§8.4.5](web-design.md), [§9.17](discovery.md)): search, one
   Filter & sort sheet with pills, hidden companies, "Applied here before", a menu on each row.
   ~~2, an Applications screen~~ — built 2026-12-01 ([§8.4.6](web-design.md)). ~~3, gaps into evidence~~ — built
   2026-12-01 ([§8.4.8](web-design.md)): Evidence and Profile → Career merged into one Experience
   tab; a gap adds or confirms what you did, or offers "Score again"; "Skills your jobs ask for".
-  Next: 4, the application kit (phase 6).
+  ~~4, the application kit (phase 6)~~ — built 2026-12-01 ([§13.5](resume.md)): how to apply
+  (mailto drafts for email postings), form answers with Copy, cover note, follow-up and LinkedIn
+  note, all from confirmed data. Later: a model-polished cover note behind the resume's checks.
 - ~~Before a public launch: privacy policy, terms, account deletion and data export~~ — built
   2026-11-19 (`feat/pre-launch`, [§8.8–8.9](security.md)): self-serve export and deletion, public
   terms, privacy, refund (14 days) and pricing pages filled from `LEGAL_*` settings. To go live:
