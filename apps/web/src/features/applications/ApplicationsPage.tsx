@@ -31,7 +31,9 @@ export function ApplicationsLayout() {
   const { jobId } = useParams();
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-6">
-      <section aria-label="Applications" className={jobId ? 'hidden lg:block' : ''}>
+      {/* The list sizes itself by its own width (container queries), not the screen's: beside a
+          job on a desktop it's a phone-width column (docs/web-design.md §8.4.7). */}
+      <section aria-label="Applications" className={`@container ${jobId ? 'hidden lg:block' : ''}`}>
         <ApplicationsList selectedId={jobId} />
       </section>
       <div className={jobId ? '' : 'hidden lg:block'}>
@@ -80,19 +82,6 @@ function ApplicationsList({ selectedId }: { selectedId?: string }) {
   return (
     <div className="space-y-3">
       <PageHeader title="Applications">
-        {all.length > 0 && (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() =>
-              downloadCsv(applicationsCsv(all), `shortlist-applications-${new Date().toLocaleDateString('en-CA')}.csv`)
-            }
-            aria-label="Export to CSV"
-            title="Export to CSV (opens in Excel or Google Sheets)"
-          >
-            <Download className="size-4" /> <span className="hidden sm:inline">Export</span>
-          </Button>
-        )}
         <AddApplicationButton />
       </PageHeader>
 
@@ -131,6 +120,23 @@ function ApplicationsList({ selectedId }: { selectedId?: string }) {
               ))}
             </ul>
           )}
+          {/* A rare action, so it sits after the list rather than crowding the header on a
+              phone (docs/web-design.md §8.4.7). */}
+          <div className="flex justify-center pt-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                downloadCsv(
+                  applicationsCsv(all),
+                  `shortlist-applications-${new Date().toLocaleDateString('en-CA')}.csv`,
+                )
+              }
+              title="Opens in Excel or Google Sheets"
+            >
+              <Download className="size-4" /> Export to CSV
+            </Button>
+          </div>
         </>
       )}
     </div>
@@ -162,7 +168,7 @@ function Tiles({
         <Rate label="Response rate" value={stats.responseRate} hint="Any answer, a no included" />
       </div>
       <fieldset
-        className={`m-0 grid min-w-0 gap-2 border-0 p-0 ${tiles.length > 5 ? 'grid-cols-3' : 'grid-cols-3 sm:grid-cols-5'}`}
+        className={`m-0 grid min-w-0 gap-2 border-0 p-0 ${tiles.length > 5 ? 'grid-cols-3' : 'grid-cols-3 @lg:grid-cols-5'}`}
       >
         <legend className="sr-only">Show applications at a stage</legend>
         {tiles.map((t) => (
@@ -321,7 +327,7 @@ function ApplicationRow({ app, selected }: { app: ApplicationItem; selected: boo
         <p className="truncate text-footnote text-muted">{app.title}</p>
       </PushLink>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 pt-2 pb-3">
-        <p className="min-w-0 flex-1 basis-full text-caption text-muted sm:basis-0">
+        <p className="min-w-0 flex-1 basis-full text-caption text-muted @md:basis-0">
           {app.appliedAt ? `Applied ${shortDate(app.appliedAt)}` : 'Applied (date not recorded)'} · via{' '}
           {app.source === 'manual' ? 'you' : sourceName(app)}
           {weeks !== null && (
@@ -353,7 +359,7 @@ function ApplicationRow({ app, selected }: { app: ApplicationItem; selected: boo
             href={app.sourceUrl}
             target="_blank"
             rel="noopener"
-            className={`${buttonStyles('ghost', 'sm')} px-2`}
+            className={`${buttonStyles('ghost', 'sm')} px-2!`}
             aria-label={`Open the ${app.company} posting`}
             title="Open posting"
           >

@@ -39,7 +39,8 @@ export function ActionBar({ job }: { job: JobDetail }) {
         onError: (err) => toast({ text: err.message, tone: 'error' }),
       },
     );
-  const inPipeline = PIPELINE.includes(job.status);
+  // Labels must fit a 360px phone without an ellipsis (docs/web-design.md §8.4.7): below 420px
+  // the leading icon goes, and at 320px a label wraps to two lines rather than being cut.
   const next =
     job.status === 'DISCOVERED'
       ? {
@@ -55,34 +56,44 @@ export function ActionBar({ job }: { job: JobDetail }) {
           }
         : job.status === 'SKIPPED'
           ? {
-              label: 'Move back to New',
+              label: 'Move to New',
               icon: <Undo2 className="size-5" />,
               run: () => quick('DISCOVERED', 'Moved back to New'),
             }
-          : // Applied and later: the stage itself is what changes next, so the button names it.
-            {
-              label: `Stage: ${STATUS_LABEL[job.status]}`,
-              icon: <ChevronDown className="size-4 text-muted" />,
-              run: () => setOpen(true),
-            };
+          : null;
+  const label = 'min-w-0 text-center leading-tight whitespace-normal';
   return (
     <div className="grid grid-cols-2 gap-2">
       <Button
         size="lg"
         variant="secondary"
         // No posting link: this button takes the whole bar (UI audit D1).
-        className={`px-3 ${job.sourceUrl ? '' : 'col-span-2'} ${inPipeline ? 'flex-row-reverse' : ''}`}
-        onClick={next.run}
+        className={`px-3! ${job.sourceUrl ? '' : 'col-span-2'}`}
+        onClick={next ? next.run : () => setOpen(true)}
         disabled={setStatus.isPending}
-        aria-haspopup={inPipeline ? 'dialog' : undefined}
+        aria-haspopup={next ? undefined : 'dialog'}
+        aria-label={next ? undefined : `Stage: ${STATUS_LABEL[job.status]}`}
       >
-        {next.icon}
-        <span className="truncate">{next.label}</span>
+        {next ? (
+          <>
+            <span className="max-[419px]:hidden">{next.icon}</span>
+            <span className={label}>{next.label}</span>
+          </>
+        ) : (
+          // Applied and later: the stage itself is what changes next, so the button names it.
+          <>
+            <span className={label}>
+              <span className="max-[419px]:sr-only">Stage: </span>
+              {STATUS_LABEL[job.status]}
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-muted" />
+          </>
+        )}
       </Button>
       {job.sourceUrl ? (
         // rel="noopener" but not "noreferrer": aggregators ask for referral traffic.
-        <a href={job.sourceUrl} target="_blank" rel="noopener" className={`${buttonStyles('primary', 'lg')} px-3`}>
-          Open posting <ExternalLink className="size-[18px]" />
+        <a href={job.sourceUrl} target="_blank" rel="noopener" className={`${buttonStyles('primary', 'lg')} px-3!`}>
+          <span className={label}>Open posting</span> <ExternalLink className="size-4 shrink-0" />
         </a>
       ) : null}
       <StatusSheet job={job} open={open} onClose={() => setOpen(false)} />
@@ -174,7 +185,7 @@ function StatusSheet({ job, open, onClose }: { job: JobDetail; open: boolean; on
             onClick={() => move('DISCOVERED')}
             disabled={setStatus.isPending}
           >
-            Move back to New
+            Move to New
           </Button>
         )
       }

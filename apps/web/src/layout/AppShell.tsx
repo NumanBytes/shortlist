@@ -184,9 +184,11 @@ function AccountSheet({ open, onClose, initials }: { open: boolean; onClose: () 
 // phones — on wider screens the account button lives in the top bar instead.
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <header className="flex items-center justify-between gap-3">
-      <h1 className="text-large-title font-bold tracking-[-0.025em] text-fg">{title}</h1>
-      <div className="flex items-center gap-1">
+    // The actions never shrink; if a header still runs out of room, the title gives way rather
+    // than the page scrolling sideways (docs/web-design.md §8.4.7).
+    <header className="flex items-center justify-between gap-2">
+      <h1 className="min-w-0 truncate text-large-title font-bold tracking-[-0.025em] text-fg">{title}</h1>
+      <div className="flex shrink-0 items-center gap-1">
         {children}
         <div className="sm:hidden">
           <AccountButton />

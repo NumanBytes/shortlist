@@ -34,7 +34,7 @@ export function JobMenu({ job }: { job: JobDetail }) {
       }),
   });
   actions.push({
-    label: skipped ? 'Move back to New' : 'Skip this job',
+    label: skipped ? 'Move to New' : 'Skip this job',
     icon: skipped ? <Undo2 className="size-[18px]" /> : <X className="size-[18px]" />,
     danger: !skipped,
     onSelect: () =>

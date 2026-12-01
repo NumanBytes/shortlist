@@ -17,7 +17,8 @@ export function AddApplicationButton() {
   return (
     <>
       <Button size="sm" variant="tinted" onClick={() => setOpen(true)}>
-        <Plus className="size-4" /> Add
+        {/* On the narrowest phones the header keeps only the icon (docs/web-design.md §8.4.7). */}
+        <Plus className="size-4" /> <span className="max-[359px]:sr-only">Add</span>
       </Button>
       <Sheet
         open={open}

@@ -178,7 +178,7 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
             <h3 className="line-clamp-2 text-headline leading-[21px] font-semibold tracking-[-0.01em] text-fg">
               {job.title}
             </h3>
-            <p className="truncate text-footnote text-muted">{meta}</p>
+            <p className="line-clamp-2 text-footnote text-muted">{meta}</p>
             <div className="flex flex-wrap gap-1.5 pt-1.5">
               {STAGE[job.status] && <Badge tone={STAGE[job.status]!.tone}>{STAGE[job.status]!.label}</Badge>}
               {job.match && <VerdictBadge verdict={job.match.verdict} />}

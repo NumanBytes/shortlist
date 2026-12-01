@@ -90,7 +90,7 @@ export function FindNewJobs() {
             className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-accent border-r-transparent"
           />
         ) : (
-          <Clock className="size-4 shrink-0 text-muted" aria-hidden="true" />
+          <Clock className="size-4 shrink-0 text-muted max-[359px]:hidden" aria-hidden="true" />
         )}
         <p className={`min-w-0 flex-1 truncate text-footnote ${busy ? 'font-medium text-fg' : 'text-muted'}`}>
           {busy
@@ -99,7 +99,10 @@ export function FindNewJobs() {
               : 'Queued — starting…'
             : justChecked
               ? 'Checked just now'
-              : `Last checked ${timeAgo(s?.lastCheckedAt ?? null)}`}
+              : // Short enough to sit beside the button on a 360px phone (docs/web-design.md §8.4.7).
+                s?.lastCheckedAt
+                ? `Checked ${timeAgo(s.lastCheckedAt)}`
+                : 'Not checked yet'}
         </p>
         {s && !s.canRunNow ? (
           // Not in the plan (docs/ai-scoring.md §12.5): checks run on the plan's own schedule
