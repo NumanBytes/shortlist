@@ -27,6 +27,15 @@ describe('FindNewJobs', () => {
     expect(screen.queryByRole('button', { name: /Check for new jobs/ })).not.toBeInTheDocument();
   });
 
+  // "Last checked never · Checked automatically" promised checks that can't happen.
+  it('says there is nothing to check yet, and where to add sources', async () => {
+    mockFetch(status({ enabledSources: 0, lastCheckedAt: null, canRunNow: false }));
+    renderWithProviders(<FindNewJobs />);
+    expect(await screen.findByText(/No sources yet/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add sources' })).toHaveAttribute('href', '/sources');
+    expect(screen.queryByText('Checked automatically')).not.toBeInTheDocument();
+  });
+
   it('says how fresh the list is', async () => {
     mockFetch(status());
     renderWithProviders(<FindNewJobs />);

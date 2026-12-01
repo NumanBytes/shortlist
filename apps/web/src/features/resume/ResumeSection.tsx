@@ -14,6 +14,7 @@ import {
 } from '../../lib/queries';
 import type { JobDetail, JobResume } from '../../lib/types';
 import { useNow } from '../../lib/hooks/useNow';
+import { usePlanUnits } from '../../lib/hooks/usePlanUnits';
 import { Button, Card, Sheet, buttonStyles } from '../../components/ui';
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -38,7 +39,7 @@ export function ResumeSection({ job }: { job: JobDetail }) {
         </div>
         <div className="mt-3 text-body">
           {job.status === 'DISCOVERED' ? (
-            <p className="text-muted">Mark it Interested to prepare a tailored resume.</p>
+            <p className="text-muted">Mark it interested to prepare a resume tailored to it.</p>
           ) : (
             <>
               {resume.isPending && <p className="text-muted">Loading…</p>}
@@ -173,6 +174,7 @@ export function TailoringProgress({ jobId, resume }: { jobId: string; resume: Jo
 
 function Body({ job, resume }: { job: JobDetail; resume: JobResume }) {
   const prepare = usePrepareResume();
+  const { resumesLeft } = usePlanUnits();
   const tailor = () => prepare.mutate({ jobId: job.id, body: { mode: 'tailor' } });
   const busy = prepare.isPending;
   const error = prepare.isError && <p className="text-danger-fg">{prepare.error.message}</p>;
@@ -310,7 +312,7 @@ function Body({ job, resume }: { job: JobDetail; resume: JobResume }) {
                 : resume.status === 'NONE'
                   ? 'Tailor a resume'
                   : 'Try again'}
-            <span className="font-normal opacity-80">~$0.03</span>
+            {resumesLeft !== null && <span className="font-normal opacity-80">· {resumesLeft} left</span>}
           </Button>
           <p className="text-caption text-muted">Uses only your verified evidence. Takes about a minute.</p>
         </div>
@@ -331,7 +333,7 @@ function Body({ job, resume }: { job: JobDetail; resume: JobResume }) {
   );
 }
 
-// Re-tailoring costs money and replaces a resume you may already have reviewed, so it
+// Re-tailoring uses one of the plan's tailored resumes and replaces a resume you may already have reviewed, so it
 // asks first (the design's confirm sheet) — unless the resume is out of date and must be
 // redone anyway.
 function TailorAgain({
@@ -346,6 +348,7 @@ function TailorAgain({
   approvedAt: string;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const { resumesLeft } = usePlanUnits();
   return (
     <>
       <Button variant="secondary" onClick={() => (needsConfirm ? setConfirming(true) : onConfirm())} disabled={busy}>
@@ -371,7 +374,7 @@ function TailorAgain({
               }}
               disabled={busy}
             >
-              Yes, tailor · ~$0.03
+              Yes, tailor{resumesLeft !== null ? ` · ${resumesLeft} left` : ''}
             </Button>
             <Button size="lg" variant="ghost" className="w-full" onClick={() => setConfirming(false)}>
               Cancel
@@ -380,8 +383,8 @@ function TailorAgain({
         }
       >
         <p className="text-body text-muted">
-          This replaces the resume from {shortDate(approvedAt)} and needs a fresh review. It costs about $0.03 and takes
-          a minute.
+          This replaces the resume from {shortDate(approvedAt)} and needs a fresh review. It uses one of your tailored
+          resumes and takes a minute.
         </p>
       </Sheet>
     </>

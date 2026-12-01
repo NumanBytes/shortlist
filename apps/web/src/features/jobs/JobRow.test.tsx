@@ -151,4 +151,11 @@ describe('JobRow', () => {
       ),
     );
   });
+
+  // One green tick for "Rejected" and "Offer" alike said nothing (QA, 2026-12-01).
+  it('shows where an application stands', () => {
+    row({ ...job, status: 'REJECTED' });
+    expect(screen.getByText('Rejected')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Applied')).not.toBeInTheDocument();
+  });
 });

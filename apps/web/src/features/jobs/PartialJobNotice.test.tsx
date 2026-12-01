@@ -50,7 +50,7 @@ describe('PartialJobNotice', () => {
   it('asks to mark a new job Interested before pasting', () => {
     mockFetch({});
     renderWithProviders(<PartialJobNotice job={{ ...job, status: 'DISCOVERED' }} />);
-    expect(screen.getByText(/Mark it Interested to paste the full description/)).toBeInTheDocument();
+    expect(screen.getByText(/Mark it interested to paste the full description/)).toBeInTheDocument();
     expect(screen.queryByLabelText('Full job description')).not.toBeInTheDocument();
   });
 });

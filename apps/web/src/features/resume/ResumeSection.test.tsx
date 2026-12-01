@@ -71,7 +71,7 @@ describe('ResumeSection', () => {
   it('asks to mark a new job Interested first — tailoring never starts on its own', () => {
     const fetch = mockFetch(none);
     renderWithProviders(<ResumeSection job={{ ...job, status: 'DISCOVERED' }} />);
-    expect(screen.getByText(/Mark it Interested/)).toBeInTheDocument();
+    expect(screen.getByText(/Mark it interested/)).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
   });
 

@@ -329,6 +329,32 @@ proved useful in daily use; only what suits any user came back (feature batch 1 
   company the user applied to through another job; the job screen names that application, its
   stage and date, and links to it. Companies match by `normalizeCompany()`, as in dedupe.
 
+#### Audit of every screen as a user, product owner and tester (2026-12-01)
+
+After the user's report that the job screen's "☆ New ⌄" button read like an action called "New",
+every screen was walked through with a realistic throwaway account. Fixed:
+- **The job bar names the next step, never the current status:** New → "Mark interested",
+  Interested → "Mark as applied", Skipped → "Move back to New"; for applied jobs the stage is what
+  changes next, so the button reads "Stage: Interviewing ⌄" and opens the stages. The status is
+  said once, under the title ("Status: New · Change"), and "Change" opens the full status sheet
+  (skip, later stages, back to New). `ActionBar` / `StatusLine` in `StatusControls.tsx`.
+- **Applied jobs show their stage on the row** (Applied, Assessment, Interviewing, Offer,
+  Rejected, Withdrawn). The green tick it replaced looked the same for a rejection and an offer.
+- **Users see their plan in its own units, never dollars.** The top of Sources shows the plan
+  (jobs scored, tailored resumes, "Plan" link), jobs this week and sources watched; the tailor
+  buttons say "· 4 left" instead of "~$0.03"; Settings' group is "Scoring and resumes" (daily
+  scoring limit, reuse threshold). The dollar allowance, this month's spend and the Budget group
+  are the operator's safety net (an admin sets them, Agents.md §2.1), so only admins see them.
+  `usePlanUnits()`, `components/Meter.tsx`.
+- **No sources, no promise:** Jobs said "Last checked never · Checked automatically" when nothing
+  could be checked; it now says "No sources yet, so nothing is checked for new jobs" with
+  "Add sources".
+- A strength that doesn't split into requirement and skill no longer draws an empty badge.
+
+Left for batch 3 (gaps into evidence): a gap for a skill the user already has unverified evidence
+for still says "Have experience here? Add evidence" and links to the whole Evidence screen; it
+should offer to verify that evidence, and Evidence should say which jobs each skill would help.
+
 ### 8.6 UI audit against standard scales (2026-10-14)
 
 The user asked for a senior-designer pass over every screen, block and element, measured

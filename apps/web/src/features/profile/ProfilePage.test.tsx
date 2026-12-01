@@ -52,7 +52,7 @@ const roles = [
   },
 ];
 
-const setup = () =>
+const setup = (role: 'USER' | 'ADMIN' = 'USER') =>
   mockFetch(undefined, (url) =>
     url.endsWith('/education') ||
     url.endsWith('/projects') ||
@@ -65,7 +65,7 @@ const setup = () =>
           ? usage
           : url.endsWith('/gmail')
             ? { connection: null }
-            : profile,
+            : { ...profile, role },
   );
 const patches = (fetchMock: ReturnType<typeof setup>) =>
   fetchMock.mock.calls
@@ -139,9 +139,19 @@ describe('ProfilePage', () => {
     expect(screen.getByText(/Sources are checked every night\./)).toBeInTheDocument();
   });
 
-  // The server pays for AI, so only an admin changes the allowance (Agents.md §2.1).
-  it('shows the monthly AI allowance without a way to raise it', async () => {
+  // Users see their plan in its own units; the dollar allowance is the operator's, so only an
+  // admin sees it (docs/web-design.md §8.4.5).
+  it('keeps the dollar allowance from users', async () => {
     setup();
+    renderWithProviders(<ProfilePage />, SETTINGS);
+    expect(await screen.findByText('Scoring and resumes')).toBeInTheDocument();
+    expect(screen.queryByText('Monthly AI allowance')).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$0\.12/)).not.toBeInTheDocument();
+  });
+
+  // The server pays for AI, so only an admin changes the allowance (Agents.md §2.1).
+  it('shows an admin the monthly AI allowance without a way to raise it here', async () => {
+    setup('ADMIN');
     renderWithProviders(<ProfilePage />, SETTINGS);
     expect(await screen.findByText('Monthly AI allowance')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Raise the cap/ })).not.toBeInTheDocument();

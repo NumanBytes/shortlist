@@ -1,4 +1,4 @@
-import { CheckCircle2, EyeOff, ExternalLink, History, Mail, Send, Star, Undo2, X } from 'lucide-react';
+import { EyeOff, ExternalLink, History, Mail, Send, Star, Undo2, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, type ReactNode } from 'react';
 import { api } from '../../lib/api';
@@ -13,10 +13,20 @@ import { jobKeys, useSetJobStatus } from '../../lib/queries';
 import type { JobListItem, JobStatus } from '../../lib/types';
 import { PendingRing, ScoreRing } from '../../components/ScoreRing';
 import { useToast } from '../../components/Toast';
-import { Badge, IconButton } from '../../components/ui';
+import { Badge, IconButton, type Tone } from '../../components/ui';
 import { VerdictBadge } from '../../components/VerdictBadge';
 
 const PIPELINE: JobStatus[] = ['APPLIED', 'ASSESSMENT', 'INTERVIEWING', 'OFFER', 'REJECTED', 'WITHDRAWN'];
+// Where an application stands, on the row itself: one green tick for "rejected" and "offer"
+// alike said nothing (QA, 2026-12-01).
+const STAGE: Partial<Record<JobStatus, { label: string; tone: Tone }>> = {
+  APPLIED: { label: 'Applied', tone: 'neutral' },
+  ASSESSMENT: { label: 'Assessment', tone: 'accent' },
+  INTERVIEWING: { label: 'Interviewing', tone: 'accent' },
+  OFFER: { label: 'Offer', tone: 'apply' },
+  REJECTED: { label: 'Rejected', tone: 'skip' },
+  WITHDRAWN: { label: 'Withdrawn', tone: 'skip' },
+};
 const MOVED: Partial<Record<JobStatus, string>> = {
   INTERESTED: 'Moved to Interested',
   SKIPPED: 'Skipped',
@@ -170,6 +180,7 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
             </h3>
             <p className="truncate text-footnote text-muted">{meta}</p>
             <div className="flex flex-wrap gap-1.5 pt-1.5">
+              {STAGE[job.status] && <Badge tone={STAGE[job.status]!.tone}>{STAGE[job.status]!.label}</Badge>}
               {job.match && <VerdictBadge verdict={job.match.verdict} />}
               {showMode && (
                 <Badge>
@@ -222,15 +233,7 @@ export function JobRow({ job, selected }: { job: JobListItem; selected: boolean 
                 <ExternalLink className="size-5" strokeWidth={1.75} />
               </a>
             )}
-            {applied ? (
-              <span
-                className="inline-flex size-11 items-center justify-center text-apply"
-                title="Applied"
-                aria-label="Applied"
-              >
-                <CheckCircle2 className="size-5" />
-              </span>
-            ) : job.status === 'SKIPPED' ? (
+            {applied ? null : job.status === 'SKIPPED' ? (
               <IconButton label="Undo skip" onClick={() => press('right', 'DISCOVERED')} disabled={busy}>
                 <Undo2 className="size-5" strokeWidth={1.75} />
               </IconButton>

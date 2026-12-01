@@ -70,11 +70,23 @@ describe('JobDetailPage', () => {
     expect(screen.queryByText(/uuid/)).not.toBeInTheDocument();
   });
 
+  // The bar's button says the next step, never the status the job is in (§8.4.5).
+  it('offers the next step for where the job is', async () => {
+    open(detail);
+    expect(await screen.findByRole('button', { name: 'Mark interested' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^New/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Status:')).toHaveTextContent('Status: New');
+  });
+
+  it('names the stage of an application on its button, which opens the stages', async () => {
+    open({ ...detail, status: 'INTERVIEWING', appliedAt: '2026-11-20T00:00:00Z' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Stage: Interviewing' }));
+    expect(screen.getByRole('dialog', { name: 'Set status' })).toBeInTheDocument();
+  });
+
   it('records Applied for an interested job — the user applies themselves', async () => {
     const fetchMock = open({ ...detail, status: 'INTERESTED' });
-    await userEvent.click(await screen.findByRole('button', { name: /Change status/ }));
-    expect(screen.getByRole('dialog', { name: 'Set status' })).toHaveTextContent("Logs today's date");
-    await userEvent.click(screen.getByRole('button', { name: /^Applied/ }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as applied' }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'PATCH')).toBe(true));
     const patch = fetchMock.mock.calls.find(([, i]) => i?.method === 'PATCH')!;
     expect(JSON.parse(patch[1]!.body as string)).toEqual({ status: 'APPLIED' });

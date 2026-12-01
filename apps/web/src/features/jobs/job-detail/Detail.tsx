@@ -19,7 +19,7 @@ import { PushLink } from '../../../components/PushLink';
 import { useToast } from '../../../components/Toast';
 import type { JobDetail } from '../../../lib/types';
 import { Gaps, Risks, Strengths } from './MatchSections';
-import { ActionBar } from './StatusControls';
+import { ActionBar, StatusLine } from './StatusControls';
 import { useBottomInset } from '../../../lib/hooks/useBottomInset';
 
 // "4 of 5 required skills backed by verified evidence" (design board 2): a fact from the
@@ -87,6 +87,7 @@ export function Detail({ job }: { job: JobDetail }) {
           via {where} · Found {timeAgo(job.discoveredAt)}
           {posted && ` · ${posted.charAt(0).toUpperCase()}${posted.slice(1)}`}
         </p>
+        <StatusLine job={job} />
         {/* One action bar: fixed at the bottom on phones (thumb reach; the tab bar is
             hidden on this screen), inline under the title on wider screens. */}
         <div

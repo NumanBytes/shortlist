@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Clock, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Clock, Radar, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router';
 import { useEffect, useRef, useState } from 'react';
 import { timeAgo, timeUntil } from '../../lib/format';
 import { jobKeys, useDiscoveryStatus, useGmail, useRunDiscovery } from '../../lib/queries';
 import type { RunNowResult } from '../../lib/types';
 import { useNow } from '../../lib/hooks/useNow';
 import { useToast } from '../../components/Toast';
-import { Button } from '../../components/ui';
+import { Button, buttonStyles } from '../../components/ui';
 
 // After a tap, watch closely this long: the worker may take a few seconds to pick the
 // sources up, and until it does there's no RUNNING run to see.
@@ -68,6 +69,18 @@ export function FindNewJobs() {
   const gmailOn = gmail.data?.connection?.status === 'ACTIVE';
   const cooling = !busy && !!s?.availableAt && !gmailOn;
   const justChecked = s?.lastCheckedAt && now - new Date(s.lastCheckedAt).getTime() < 60_000;
+  // Nothing to check yet: "Last checked never · Checked automatically" would promise checks that
+  // can't happen (QA, 2026-12-01). Say what's missing and where to add it.
+  if (s && s.enabledSources === 0 && !busy)
+    return (
+      <div className="flex items-center gap-2 rounded-md border border-border bg-surface py-1 pr-1 pl-3.5">
+        <Radar className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        <p className="min-w-0 flex-1 text-footnote text-muted">No sources yet, so nothing is checked for new jobs.</p>
+        <Link to="/sources" className={buttonStyles('tinted', 'sm')}>
+          Add sources
+        </Link>
+      </div>
+    );
   return (
     <div className="rounded-md border border-border bg-surface">
       <div className="flex items-center gap-2 py-1 pr-1 pl-3.5">
