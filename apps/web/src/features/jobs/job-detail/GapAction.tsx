@@ -1,4 +1,4 @@
-import { skillKey } from '@shortlist/shared';
+import { normalizeSkillName } from '@shortlist/shared';
 import { Plus, RotateCw } from 'lucide-react';
 import { useState } from 'react';
 import { EvidenceSheet, type EvidenceSheetMode } from '../../../components/AddEvidence';
@@ -20,7 +20,7 @@ export function GapAction({ job, skillName }: { job: JobDetail; skillName: strin
   const toast = useToast();
   const [sheet, setSheet] = useState<EvidenceSheetMode | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const skill = (skills.data ?? []).find((s) => skillKey(s.name) === skillKey(skillName));
+  const skill = (skills.data ?? []).find((s) => normalizeSkillName(s.name) === normalizeSkillName(skillName));
   const confirmed = skill?.evidence.filter((e) => e.isVerified).length ?? 0;
   const unconfirmed = (skill?.evidence.length ?? 0) - confirmed;
   if (skills.isPending) return null;

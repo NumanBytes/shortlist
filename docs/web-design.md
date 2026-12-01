@@ -446,7 +446,7 @@ behind the avatar); and it was a daily tab for occasional work. The user chose t
   Code, API paths and columns keep `verify`/`isVerified` (Agents.md §6.3 is unchanged: only the
   dedicated action sets it).
 - **Skills your jobs ask for** (`GET /skill-gaps`, `SkillGapsService`): the `SkillGap` rows of
-  the user's New and Interested jobs (hidden companies left out), grouped by `skillKey()`
+  the user's New and Interested jobs (hidden companies left out), grouped by `normalizeSkillName()`
   ([docs/career-data.md §7.7](career-data.md)), most-asked first, each with up to five of its
   jobs (best match first) and the user's own skill of that name with its confirmed and
   unconfirmed counts. A row offers one next step: **Confirm N** (opens and scrolls to that

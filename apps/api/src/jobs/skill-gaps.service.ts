@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { skillKey } from '@shortlist/shared';
+import { normalizeSkillName } from '@shortlist/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { HIDEABLE, hiddenCompanyNames, notHidden } from './companies.js';
 
@@ -19,7 +19,7 @@ export interface SkillGapSummary {
 // "Skills your jobs ask for" (docs/web-design.md §8.4.8): the skills missing from the user's
 // open jobs (New and Interested, hidden companies left out), most-asked first, each joined to
 // the user's own skill of that name, if any, with how much of its evidence is confirmed. It
-// answers "what would one more line of evidence get me?". Names match by `skillKey()`, so
+// answers "what would one more line of evidence get me?". Names match by `normalizeSkillName()`, so
 // "Node.js" in a job finds "NodeJS" in the user's skills.
 @Injectable()
 export class SkillGapsService {
@@ -51,7 +51,7 @@ export class SkillGapsService {
       }
     >();
     for (const g of gaps) {
-      const key = skillKey(g.skillName);
+      const key = normalizeSkillName(g.skillName);
       if (!key) continue;
       const row = byKey.get(key) ?? { names: new Map(), blocking: new Set(), jobs: new Map() };
       byKey.set(key, row);
@@ -61,7 +61,7 @@ export class SkillGapsService {
       if (g.severity === 'BLOCKING') row.blocking.add(job.id);
     }
 
-    const mine = new Map(skills.map((s) => [skillKey(s.name), s]));
+    const mine = new Map(skills.map((s) => [normalizeSkillName(s.name), s]));
     return [...byKey.entries()]
       .map(([key, row]) => {
         const skill = mine.get(key);

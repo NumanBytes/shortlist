@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronUp, FileUp, Plus, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { skillKey } from '@shortlist/shared';
+import { normalizeSkillName } from '@shortlist/shared';
 import { useAuth } from '../auth/AuthProvider';
 import { PageHeader } from '../../layout/AppShell';
 import { EvidenceSheet, type EvidenceSheetMode } from '../../components/AddEvidence';
@@ -220,7 +220,7 @@ function AskedFor({
           Missing from your New and Interested jobs. If you've done one, say what — it can lift those jobs' scores.
         </p>
         {shown.map((g) => (
-          <GapRow key={skillKey(g.name)} gap={g} onReview={onReview} onAdd={onAdd} />
+          <GapRow key={normalizeSkillName(g.name)} gap={g} onReview={onReview} onAdd={onAdd} />
         ))}
         {open.length > SHOWN_GAPS && (
           <button
