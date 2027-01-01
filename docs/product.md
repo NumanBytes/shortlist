@@ -13,7 +13,7 @@ and the alternatives that were rejected.
   apply — the rules encode specific, hard-learned constraints (several from real
   incidents, §1.3), not style.
 - **Every design decision is recorded in the same change that makes it:** in the topic
-  file it belongs to, *and* as a row in the decision log ([docs/decisions.md](docs/decisions.md)).
+  file it belongs to, *and* as a row in the decision log ([docs/decisions.md](decisions.md)).
   Decisions that live only in a chat or a PR description are lost.
 - For exact data shapes, trust the code (`packages/db/prisma/schema.prisma`,
   `packages/shared/src/*.schema.ts`) over any copy in the docs. The docs explain *why*.
@@ -25,22 +25,22 @@ and the alternatives that were rejected.
 | Section | File | What's there |
 |---|---|---|
 | §1 Why this exists · §2 Product scope | this file | The problem, "the human clicks submit", the incidents behind the rules, hosting for many users (§2.1) |
-| §3 Real-world scenarios | [docs/scenarios.md](docs/scenarios.md) | How Shortlist behaves in each situation it was designed for |
-| §4 Runtime architecture · §5 Data model · §14 Technology | [docs/architecture.md](docs/architecture.md) | API / worker / web, queues, deployment and hosting, the schema's design, stack choices |
+| §3 Real-world scenarios | [docs/scenarios.md](scenarios.md) | How Shortlist behaves in each situation it was designed for |
+| §4 Runtime architecture · §5 Data model · §14 Technology | [docs/architecture.md](architecture.md) | API / worker / web, queues, deployment and hosting, the schema's design, stack choices |
 | §6 Truthfulness rules | this file | Non-negotiable: verified evidence only, what un-verifies it, placement |
-| §7 Career database | [docs/career-data.md](docs/career-data.md) | The one-time seed and the CV reconciliation |
-| §8 Authentication and security | [docs/security.md](docs/security.md) | Hand-rolled JWT, refresh cookie, rate limits, other security decisions, account deletion and export (§8.8), the legal pages (§8.9) |
-| §8.4 Web UI design | [docs/web-design.md](docs/web-design.md) | Design system, mobile design, interactions and motion, the app icon, error screens, the UI audit (§8.6) |
-| §9 Job discovery · §11 Manual intake | [docs/discovery.md](docs/discovery.md) | Board adapters, filtering, dedupe, scheduling; "Add a job" (planned) |
-| §10 Email job alerts | [docs/email-alerts.md](docs/email-alerts.md) | Gmail read-only OAuth, parsers and the model fallback, partial jobs |
-| §12 AI analysis and scoring | [docs/ai-scoring.md](docs/ai-scoring.md) | The model maps requirements; code scores; budget guard |
-| §13 Resume tailoring | [docs/resume.md](docs/resume.md) | Tailoring rules, the resume library, approval, printing, application kit |
-| §15 Development workflow | [docs/development.md](docs/development.md) | Conventions, testing, migrations, code layout, CI and tooling |
-| §16 Decision log | [docs/decisions.md](docs/decisions.md) | Every decision, dated, with where it's described |
-| §17 Build state and roadmap | [docs/roadmap.md](docs/roadmap.md) | What's built, what's next, open decisions |
+| §7 Career database | [docs/career-data.md](career-data.md) | The one-time seed and the CV reconciliation |
+| §8 Authentication and security | [docs/security.md](security.md) | Hand-rolled JWT, refresh cookie, rate limits, other security decisions, account deletion and export (§8.8), the legal pages (§8.9) |
+| §8.4 Web UI design | [docs/web-design.md](web-design.md) | Design system, mobile design, interactions and motion, the app icon, error screens, the UI audit (§8.6) |
+| §9 Job discovery · §11 Manual intake | [docs/discovery.md](discovery.md) | Board adapters, filtering, dedupe, scheduling; "Add a job" (planned) |
+| §10 Email job alerts | [docs/email-alerts.md](email-alerts.md) | Gmail read-only OAuth, parsers and the model fallback, partial jobs |
+| §12 AI analysis and scoring | [docs/ai-scoring.md](ai-scoring.md) | The model maps requirements; code scores; budget guard |
+| §13 Resume tailoring | [docs/resume.md](resume.md) | Tailoring rules, the resume library, approval, printing, application kit |
+| §15 Development workflow | [docs/development.md](development.md) | Conventions, testing, migrations, code layout, CI and tooling |
+| §16 Decision log | [docs/decisions.md](decisions.md) | Every decision, dated, with where it's described |
+| §17 Build state and roadmap | [docs/roadmap.md](roadmap.md) | What's built, what's next, open decisions |
 | §18 Working agreements | this file | How the builder and assistants work together |
-| §19 Push notifications | [docs/notifications.md](docs/notifications.md) | Hand-rolled Web Push, what is sent and when, settings, setup |
-| §20 Payments | [docs/billing.md](docs/billing.md) | Paddle as merchant of record, signed webhooks, idempotency and ordering, checkout, plan changes |
+| §19 Push notifications | [docs/notifications.md](notifications.md) | Hand-rolled Web Push, what is sent and when, settings, setup |
+| §20 Payments | [docs/billing.md](billing.md) | Paddle as merchant of record, signed webhooks, idempotency and ordering, checkout, plan changes |
 
 ---
 
@@ -89,19 +89,19 @@ user's own words, and why any edit that changes what a claim says un-verifies it
 returned nothing, and the result was read as "the job doesn't exist" — when in fact the
 search tool itself had failed. → Every discovery run is recorded as a `DiscoveryRun` row
 opened in `RUNNING` state *before* fetching, and an empty or failed source is always
-shown as such, never folded into "no jobs today" ([§9.5](docs/discovery.md)).
+shown as such, never folded into "no jobs today" ([§9.5](discovery.md)).
 
 **The posting-age filter that hid open jobs (2026-10-01, first live discovery run).**
 A 30-day posting-age rule dropped all 10 of Septem Systems' postings — including a
 *Full Stack Software Engineer (MERN)* role in Lahore — and 99 of Motive's 160. On a
 company's own job board, a listed job *is* open; long-running openings keep their
-original publish date. → Posting age is enforced on aggregator sources only ([§9.6](docs/discovery.md)).
+original publish date. → Posting age is enforced on aggregator sources only ([§9.6](discovery.md)).
 
 **The shadow-database reset (2026-09-30, development).** While checking a migration,
 the dev database was passed to Prisma as `--shadow-database-url`; Prisma resets shadow
 databases, so the dev database was wiped (it happened to be empty). → Never point a
 shadow URL, `migrate diff` with a shadow, or `migrate reset` at the dev database; generate
-migration SQL by diffing the live schema read-only ([§15.4](docs/development.md)).
+migration SQL by diffing the live schema read-only ([§15.4](development.md)).
 
 ### 1.4 Success criteria (stated by the builder)
 
@@ -130,14 +130,14 @@ notifies you. You make the final click.
 
 - Multi-source job discovery: public company job-board APIs, remote-job aggregators,
   job-alert emails from the user's own inbox, hosted ATS pages, custom careers sites,
-  and manual entry ([§9](docs/discovery.md)–[§11](docs/discovery.md)).
-- Job-description parsing into structured requirements ([§12](docs/ai-scoring.md)).
-- Match scoring against the verified career database, with gaps ([§12](docs/ai-scoring.md)).
+  and manual entry ([§9](discovery.md)–[§11](discovery.md)).
+- Job-description parsing into structured requirements ([§12](ai-scoring.md)).
+- Match scoring against the verified career database, with gaps ([§12](ai-scoring.md)).
 - Resume tailoring rendered into the user's own CV layout, plus a reusable resume
-  library ([§13](docs/resume.md)).
+  library ([§13](resume.md)).
 - An application kit per job: tailored PDF, drafted email for "send your CV to"
-  postings, drafted answers to screening questions, outreach drafts ([§13.5](docs/resume.md)).
-- Push notification when a resume is ready ([§13.6](docs/resume.md)).
+  postings, drafted answers to screening questions, outreach drafts ([§13.5](resume.md)).
+- Push notification when a resume is ready ([§13.6](resume.md)).
 - Application pipeline tracking (New → Interested → Applied → … → Offer/Rejected).
 - Delivery as an installable PWA (not a native app).
 
@@ -146,9 +146,9 @@ notifies you. You make the final click.
 - Any automatic submission: no auto-apply, no Easy Apply automation, no form filling, no
   sending email on the user's behalf.
 - Scraping LinkedIn, Indeed, Glassdoor, Wellfound or remote.co pages (ToS). Their jobs
-  arrive through the user's job-alert emails instead ([§10](docs/email-alerts.md)).
+  arrive through the user's job-alert emails instead ([§10](email-alerts.md)).
 - Reading a LinkedIn feed (no API; scraping forbidden). Feed posts come in through
-  manual "Add a job" ([§11](docs/discovery.md)).
+  manual "Add a job" ([§11](discovery.md)).
 
 ### 2.1 Hosted for many users (decided 2026-11-15)
 
@@ -161,23 +161,23 @@ the user chose to make it a **hosted product that anyone can sign up for**. What
   input or the browser, and the builder's own values live only in their account's rows.
 - **One Anthropic key pays for everyone**, so users can't raise their own AI budget. An
   **admin** (`User.role`, made on the server with `db:set-role`) sets each account's monthly
-  budget; `AI_SERVER_MONTHLY_BUDGET_USD` caps all accounts together ([§12.3](docs/ai-scoring.md)).
+  budget; `AI_SERVER_MONTHLY_BUDGET_USD` caps all accounts together ([§12.3](ai-scoring.md)).
   New accounts start with $1 a month.
-- **Sign-ups are open**, behind email verification and rate limits ([§8.7](docs/security.md)).
+- **Sign-ups are open**, behind email verification and rate limits ([§8.7](security.md)).
 - **A shared, admin-curated source catalog** that every user follows from, instead of seeding
-  each account on the server ([§9.16](docs/discovery.md), built 2026-11-16).
+  each account on the server ([§9.16](discovery.md), built 2026-11-16).
 - **Plans in product units** — jobs scored and resumes tailored, never dollars: Free (finding
   and tracking, a one-time AI trial), Starter ($5/month), Pro ($20/month, "Find new jobs" on
-  demand); work over a limit is deferred, never dropped ([§12.5](docs/ai-scoring.md), built
+  demand); work over a limit is deferred, never dropped ([§12.5](ai-scoring.md), built
   2026-11-16; an admin assigns plans until payments exist).
-- **Cheaper scoring** by moving the Haiku readers to Haiku 5.5 ([§12.6](docs/ai-scoring.md),
+- **Cheaper scoring** by moving the Haiku readers to Haiku 5.5 ([§12.6](ai-scoring.md),
   2026-11-17).
 - **Payments through Paddle**, the merchant of record (Stripe doesn't accept businesses in
-  Pakistan): checkout, signed webhooks, plan switches and the customer portal ([§20](docs/billing.md),
+  Pakistan): checkout, signed webhooks, plan switches and the customer portal ([§20](billing.md),
   built 2026-11-17, sandbox until Paddle approves a live account).
-- **Planned, in order** ([§17.2](docs/roadmap.md)): **job alerts by forwarding** to a private per-user address instead of Gmail
+- **Planned, in order** ([§17.2](roadmap.md)): **job alerts by forwarding** to a private per-user address instead of Gmail
   OAuth (no restricted-scope verification, works with any mail provider, and only alert
-  emails ever reach Shortlist; needs a domain); the application kit ([§13.5](docs/resume.md));
+  emails ever reach Shortlist; needs a domain); the application kit ([§13.5](resume.md));
   privacy policy, terms, and account deletion with data export before a public launch.
 - The product rules don't change: the human still clicks submit (§1.2), and the
   truthfulness rules (§6) hold for every user.
@@ -213,8 +213,8 @@ PERSONAL + MAINTENANCE and ACADEMIC + PRODUCTION / MAINTENANCE.
 3. Never add a skill the job asks for that the verified evidence doesn't support — it
    becomes a gap, never a claim.
 4. If "Azure B2C", or Node.js/Express presented as CloudCard experience, appears in any
-   generated output, it is a bug ([§7.2](docs/career-data.md)). More generally, nothing on the
-   user's never-claim list may appear in its scope ([§13.8](docs/resume.md)) — the list is
+   generated output, it is a bug ([§7.2](career-data.md)). More generally, nothing on the
+   user's never-claim list may appear in its scope ([§13.8](resume.md)) — the list is
    the user's data, so these checks hold for any user, not only this one.
 
 ### 6.3 How verification is enforced in code
@@ -242,7 +242,7 @@ PERSONAL + MAINTENANCE and ACADEMIC + PRODUCTION / MAINTENANCE.
   skill (`skill: { userId }`).
 - Verification in the web UI is never optimistic — "Confirmed" shows only after the server
   says so. Users read **Confirm / Confirmed** for what the code calls verify/`isVerified`
-  (2026-12-01, [docs/web-design.md §8.4.8](docs/web-design.md)).
+  (2026-12-01, [docs/web-design.md §8.4.8](web-design.md)).
 - The Experience screen's **Edit** (formerly Evidence) (formerly "Reword") changes the wording, *where*
   (context) and *how deeply* (depth) of an item, sending only the fields that changed;
   saving says up front that it un-verifies the item. Context and depth are claims as much
@@ -258,12 +258,12 @@ PERSONAL + MAINTENANCE and ACADEMIC + PRODUCTION / MAINTENANCE.
   `POST /evidence`. New evidence is unverified, and the screen switches to "To review",
   where it appears.
 - Seed data must pass `findSeedProblems()` (`packages/db/prisma/seed/guards.ts`) and never
-  sets `isVerified` ([§7](docs/career-data.md)).
+  sets `isVerified` ([§7](career-data.md)).
 - Resume variants are **stale** when any evidence they use is deleted, un-verified or
   changed since they were generated — derived when read, so no write path has to flag
-  them; a stale resume can't be approved, reused or saved as a PDF ([§13.3](docs/resume.md)).
+  them; a stale resume can't be approved, reused or saved as a PDF ([§13.3](resume.md)).
 - Every resume bullet stores the evidence IDs it was built from and passes the code
-  checks in [§13.1](docs/resume.md) before it is stored.
+  checks in [§13.1](resume.md) before it is stored.
 
 ---
 

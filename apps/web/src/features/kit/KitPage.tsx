@@ -35,7 +35,7 @@ import {
 // The application kit (docs/resume.md §13.5): how to apply, the answers forms ask for, and
 // drafted messages — all built in the browser from the user's confirmed data by
 // `buildApplicationKit()`, so nothing here costs a plan unit or claims what isn't confirmed.
-// Shortlist prepares; the user copies, sends and submits (Agents.md §1.2).
+// Shortlist prepares; the user copies, sends and submits (docs/product.md §1.2).
 export function KitPage() {
   const { jobId = '' } = useParams();
   const job = useJobDetail(jobId, true);

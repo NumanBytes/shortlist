@@ -2,7 +2,7 @@
 
 The design system, the mobile design, interactions, and the app icon.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ### 8.4 Web UI design system (2026-10-02)
@@ -344,7 +344,7 @@ every screen was walked through with a realistic throwaway account. Fixed:
   (jobs scored, tailored resumes, "Plan" link), jobs this week and sources watched; the tailor
   buttons say "· 4 left" instead of "~$0.03"; Settings' group is "Scoring and resumes" (daily
   scoring limit, reuse threshold). The dollar allowance, this month's spend and the Budget group
-  are the operator's safety net (an admin sets them, Agents.md §2.1), so only admins see them.
+  are the operator's safety net (an admin sets them, docs/product.md §2.1), so only admins see them.
   `usePlanUnits()`, `components/Meter.tsx`.
 - **No sources, no promise:** Jobs said "Last checked never · Checked automatically" when nothing
   could be checked; it now says "No sources yet, so nothing is checked for new jobs" with
@@ -443,7 +443,7 @@ behind the avatar); and it was a daily tab for occasional work. The user chose t
   `/profile?tab=settings` links became `/profile`.
 - **"Confirm", not "Verify", in everything users read** (buttons, badges, sheets, the import,
   the terms, the worker's "Nothing confirmed yet" deferrals, a resume's "no longer confirmed").
-  Code, API paths and columns keep `verify`/`isVerified` (Agents.md §6.3 is unchanged: only the
+  Code, API paths and columns keep `verify`/`isVerified` (docs/product.md §6.3 is unchanged: only the
   dedicated action sets it).
 - **Skills your jobs ask for** (`GET /skill-gaps`, `SkillGapsService`): the `SkillGap` rows of
   the user's New and Interested jobs (hidden companies left out), grouped by `normalizeSkillName()`
@@ -476,7 +476,7 @@ sheet; Edit in the section heading), **Messages to send yourself** (title, when 
 subject with its own Copy, an editable text box, Copy / Open in mail app / Undo my changes). A
 line at the end says the drafts come from what's confirmed and are the user's to send. Saved
 answers are also under Profile → **Applying** ("1 of 7 saved"). Placeholders are generic, never
-one country's ("60,000 a year", not a currency of one user's; Agents.md §2.1).
+one country's ("60,000 a year", not a currency of one user's; docs/product.md §2.1).
 
 ### 8.6 UI audit against standard scales (2026-10-14)
 

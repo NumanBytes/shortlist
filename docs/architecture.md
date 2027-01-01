@@ -2,7 +2,7 @@
 
 Processes, deployment, the data model, and the technology choices.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 4. Runtime architecture
@@ -208,7 +208,7 @@ job description.
   `expiresAt` and `revokedAt`, so sessions can be revoked and a database leak doesn't
   leak usable tokens ([§8.1](security.md)).
 - **`WorkExperience`, `Project`** — what evidence is anchored to. Their claim-bearing
-  fields un-verify linked evidence when changed ([§6.3](../Agents.md)). A project can belong to a role
+  fields un-verify linked evidence when changed ([§6.3](product.md)). A project can belong to a role
   (`Project.workExperienceId`, SET NULL on role delete, added 2026-10-02): the CloudCard
   banking products are projects *of* the job, so a resume can list them under that
   Experience entry instead of in a personal Projects section. The role must be the
@@ -227,7 +227,7 @@ job description.
   - `whatIDid`: the user's own words — the **only** source a resume bullet may be
     derived from.
   - `lastUsed`: drives the staleness rule; can't be in the future.
-  - `isVerified` (default `false`) + `verifiedAt` — the Azure safeguard ([§6](../Agents.md)).
+  - `isVerified` (default `false`) + `verifiedAt` — the Azure safeguard ([§6](product.md)).
   - Links to at most one origin: `workExperienceId` **or** `projectId`. Prisma can't
     express "not both", so a hand-written `CHECK` constraint
     (`chk_evidence_single_source`) enforces it in the database, and the Zod schema and
@@ -241,7 +241,7 @@ job description.
 - **`DiscoveryRun`** — one row per fetch attempt: `status` (RUNNING | SUCCESS | EMPTY |
   FAILED), `jobsFound` (everything returned), `jobsMatched` (passed the rule filter),
   `jobsNew` (matched and not seen before), `errorMessage`. Opened as RUNNING **before**
-  fetching ([§1.3](../Agents.md), [§9.5](discovery.md)). Indexed by `(jobSourceId, startedAt)`.
+  fetching ([§1.3](product.md), [§9.5](discovery.md)). Indexed by `(jobSourceId, startedAt)`.
 - **`Job`** — a discovered posting: title, company, location, `workMode`, `source`
   (provider, shown as attribution), `sourceUrl` (the original posting; "Open posting"
   always goes here), `rawJD` (plain-text description), `dedupeHash` (unique per user),

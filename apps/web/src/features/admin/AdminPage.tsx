@@ -12,7 +12,7 @@ const money = (n: number) => `$${n.toFixed(2)}`;
 
 type Tab = 'accounts' | 'catalog';
 
-// The admin of hosted Shortlist (Agents.md §2.1): accounts and their AI budgets — the server's
+// The admin of hosted Shortlist (docs/product.md §2.1): accounts and their AI budgets — the server's
 // Anthropic key pays for every account, so this is the only place a monthly budget changes —
 // and the shared source catalog (docs/discovery.md §9.16). Anyone else is sent to Jobs (the API
 // answers them 404 anyway).

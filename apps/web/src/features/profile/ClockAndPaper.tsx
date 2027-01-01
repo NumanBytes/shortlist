@@ -17,7 +17,7 @@ function zones(current: string): string[] {
 }
 
 // The user's clock — the morning digest and quiet hours follow it — and the paper their
-// resume prints on (Agents.md §2.1). Both start from the browser at sign-up and save on change.
+// resume prints on (docs/product.md §2.1). Both start from the browser at sign-up and save on change.
 export function ClockAndPaper() {
   const profile = useProfile();
   const update = useUpdateProfile();

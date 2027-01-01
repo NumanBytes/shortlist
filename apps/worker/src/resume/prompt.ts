@@ -8,7 +8,7 @@ import {
 } from '@shortlist/shared';
 
 // Builds the tailoring request. A truthfulness boundary like the analysis prompt: only
-// VERIFIED evidence goes in (Agents.md §6.2), each item listed only where the placement
+// VERIFIED evidence goes in (docs/product.md §6.2), each item listed only where the placement
 // rules let it appear, and only by short refs — so the output can be checked by code.
 
 export interface PromptRequirement {

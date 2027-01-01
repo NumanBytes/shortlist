@@ -1,4 +1,4 @@
-// Makes an existing account an admin, or a normal user again (Agents.md §2.1).
+// Makes an existing account an admin, or a normal user again (docs/product.md §2.1).
 //
 //   pnpm --filter @shortlist/db db:set-role you@example.com ADMIN
 //   pnpm --filter @shortlist/db db:set-role you@example.com USER

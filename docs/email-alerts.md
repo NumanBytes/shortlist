@@ -2,7 +2,7 @@
 
 Reading job-alert emails from Gmail (read-only) and turning them into jobs.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 10. Email job alerts (built 2026-10-03)
@@ -65,7 +65,7 @@ email — so access is designed to be as narrow as Gmail allows.
 - **Google setup gotcha:** while the OAuth consent screen is in "Testing" status, refresh
   tokens expire after 7 days. Set the app to "In production" for personal use; the user
   sees an "unverified app" warning once (expected for a personal tool). Selling the
-  product later would require Google's verification for this restricted scope ([§1.4](../Agents.md)).
+  product later would require Google's verification for this restricted scope ([§1.4](product.md)).
 
 ### 10.4 Processing
 

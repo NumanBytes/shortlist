@@ -131,7 +131,7 @@ model User {
   // existed were backfilled as verified.
   emailVerifiedAt DateTime?
 
-  // Hosted Shortlist (Agents.md §2.1). ADMIN can see accounts and set their AI budgets; read
+  // Hosted Shortlist (docs/product.md §2.1). ADMIN can see accounts and set their AI budgets; read
   // from the database on every admin request, never from the access token, so a demotion
   // takes effect at once. Set with `pnpm --filter @shortlist/db db:set-role`.
   role      UserRole  @default(USER)
@@ -342,7 +342,7 @@ model JobSource {
 }
 
 // The shared, admin-curated list of job sources every user can follow (hosted Shortlist,
-// Agents.md §2.1; docs/discovery.md §9.16). Replaces seeding each account from the CLI.
+// docs/product.md §2.1; docs/discovery.md §9.16). Replaces seeding each account from the CLI.
 // A follower gets its own JobSource row linked here, so discovery, runs and health stay
 // per user and the worker doesn't change.
 model SourceCatalogEntry {

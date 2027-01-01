@@ -54,7 +54,7 @@ export const HideCompanySchema = z.object({ company: z.string().trim().min(1).ma
 export type HideCompanyInput = z.infer<typeof HideCompanySchema>;
 
 // The user moves a job through their pipeline. Shortlist never applies on its own —
-// APPLIED only ever records what the user did (Agents.md §1: the human clicks submit).
+// APPLIED only ever records what the user did (docs/product.md §1: the human clicks submit).
 export const UpdateJobSchema = z.object({ status: JobStatus }).strict();
 export type UpdateJobInput = z.infer<typeof UpdateJobSchema>;
 

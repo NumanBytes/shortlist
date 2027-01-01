@@ -1,7 +1,7 @@
 import type { Prisma } from '@shortlist/db';
 
 // Data for resetting evidence to unverified. Every write path that changes what a
-// piece of evidence claims must apply this — see Agents.md §6 and CLAUDE.md.
+// piece of evidence claims must apply this — see docs/product.md §6 and CLAUDE.md.
 export const UNVERIFIED = { isVerified: false, verifiedAt: null } satisfies Prisma.SkillEvidenceUpdateManyMutationInput;
 
 // True if the PATCH actually changes any of `fields`. Compares by value: dates arrive

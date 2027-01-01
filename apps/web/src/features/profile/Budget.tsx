@@ -40,7 +40,7 @@ export function Budget() {
   const pct = Math.round((overlap ?? u.settings.resumeReuseMinOverlap) * 100);
   return (
     <Group label={isAdmin ? 'Budget' : 'Scoring and resumes'}>
-      {/* The monthly dollar allowance is the operator's safety net, set by an admin (Agents.md
+      {/* The monthly dollar allowance is the operator's safety net, set by an admin (docs/product.md
           §2.1); users see their plan in its own units above, so only admins see dollars here
           (docs/web-design.md §8.4.5). */}
       {isAdmin && (

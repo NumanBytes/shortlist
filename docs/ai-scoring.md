@@ -2,7 +2,7 @@
 
 Extracting requirements with a model and scoring them in code.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 12. AI pipeline — extraction and match scoring (built 2026-10-02)
@@ -68,7 +68,7 @@ became five separate gaps, pulling a fitting role below the SKIP line.
 **Scoring rules** (`scoring.ts`):
 - Evidence strength by context × depth: COMMERCIAL production 1.0, maintenance/working
   0.6, exposure 0.3; PERSONAL production 0.7, working 0.5; ACADEMIC ≤ 0.4. Stale (> 2
-  years) evidence × 0.6, and stale EXPOSURE counts 0 ([§6.1](../Agents.md)).
+  years) evidence × 0.6, and stale EXPOSURE counts 0 ([§6.1](product.md)).
 - Requirement weight: REQUIRED 3, PREFERRED 1.5, BONUS 0.5; core × 1.5.
 - A `sameAs` match earns its best evidence strength; a `relatedTo` match earns **half**
   and the requirement still appears as a gap ("related experience: …") — never claimed.
@@ -167,7 +167,7 @@ So a bug or a sudden flood of "new" jobs can't drain the credits in one night:
    the nightly sweep retries it — never silently dropped. Settings are an `AiSettings` row
    per user (defaults in shared); month-to-date spend is shown on Sources (`GET /ai/usage`).
    With 2 parallel calls a burst can overshoot a cap by at most 2.
-   **Who sets what (hosted Shortlist, 2026-11-15, [§2.1](../Agents.md)):** the server's
+   **Who sets what (hosted Shortlist, 2026-11-15, [§2.1](product.md)):** the server's
    Anthropic key pays for every account, so the **monthly budget is admin-only** — `PUT
    /admin/users/:id/ai-budget` from the Accounts page; `PATCH /ai/settings` rejects it with
    a 400. Users still set the daily scoring limit and the resume-reuse threshold, which can't
@@ -202,7 +202,7 @@ automated runs on the API; anything the user does by hand can use Pro.
 
 ### 12.5 Plans and usage limits (built 2026-11-16)
 
-Hosted Shortlist (Agents.md §2.1) needs limits a user understands. "$1 of AI" means nothing to
+Hosted Shortlist (docs/product.md §2.1) needs limits a user understands. "$1 of AI" means nothing to
 them; "5 tailored resumes" does. So plans are counted in **units**, and the dollar budgets of
 §12.3 stay behind them as safety stops. `PLANS` in `packages/shared/src/plans.ts` is the one
 definition; the worker enforces it, and the API refuses early and reports it.

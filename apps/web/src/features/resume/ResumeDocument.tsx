@@ -16,7 +16,7 @@ const monthYear = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-// The user's paper (User.paperSize, Agents.md §2.1). Same 1in margins and type on both; A4 is
+// The user's paper (User.paperSize, docs/product.md §2.1). Same 1in margins and type on both; A4 is
 // a little narrower and taller than Letter. `px` is the page width at 96 dpi, for scaling
 // the preview; `css` feeds the print stylesheet's @page size.
 export const PAGE_SIZES = {

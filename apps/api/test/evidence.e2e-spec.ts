@@ -1,6 +1,6 @@
 import { createTestApp, type TestApp, type TestUser } from './helpers.js';
 
-// These tests encode the truthfulness rules from Agents.md §6. If one fails, the
+// These tests encode the truthfulness rules from docs/product.md §6. If one fails, the
 // product can put an unconfirmed claim on a real resume — treat as a release blocker.
 describe('Skill evidence (e2e)', () => {
   let t: TestApp;

@@ -2,7 +2,7 @@
 
 Where jobs come from: board adapters, filtering, dedupe, scheduling, and manual intake.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 9. Job discovery
@@ -119,7 +119,7 @@ count of rejections per reason, which is how the filter is tuned.
 ### 9.5 Run lifecycle, failures and retries
 
 - The run row is created as RUNNING before fetching: a crash mid-fetch leaves a visible
-  RUNNING row instead of silence ([§1.3](../Agents.md)).
+  RUNNING row instead of silence ([§1.3](product.md)).
 - **EMPTY** (source returned nothing) stays distinct from **SUCCESS with 0 matches**.
 - **FAILED** stores the error message; the error is rethrown so the queue retries it.
 - **Permanent vs transient:** a missing adapter or invalid config raises
@@ -152,7 +152,7 @@ developer in Lahore:
   ("USA, Pakistan" passes on "pakistan").
 - *No location and unknown work mode:* benefit of the doubt (common on company boards).
 - *Posting age (30 days):* **aggregators only** — on a company's own board a listed job is
-  open ([§1.3](../Agents.md)).
+  open ([§1.3](product.md)).
 - *Matching:* case-insensitive, whole-word on non-alphanumeric boundaries — "react"
   matches "React.js developer" but not "reactive"; "next.js" and "c++" work.
 
@@ -249,7 +249,7 @@ problems, solved differently:
 **Claude web search is never used for nightly job discovery.** Rejected because:
 it costs $10 per 1,000 searches plus tokens for every result page (dozens of searches a
 night ≈ $10–15/month, over budget); results are non-deterministic and miss companies
-silently — the "silent single-source search" failure of [§1.3](../Agents.md); they are dominated by
+silently — the "silent single-source search" failure of [§1.3](product.md); they are dominated by
 LinkedIn/Indeed links that can't be fetched; and the portals' own alerts already search
 the whole market for free.
 
@@ -314,7 +314,7 @@ and had no sources unless the seed scripts were run. Now:
 - **Companies near you in one tap** (2026-11-16, `POST /discovery/catalog/follow-places`) — the
   catalog's companies that hire in the places the user just named for on-site work (§9.16).
 - Gmail alerts stay a pointer to the Sources page. On hosted Shortlist they will arrive by
-  forwarding instead (Agents.md §2.1, roadmap phase 5).
+  forwarding instead (docs/product.md §2.1, roadmap phase 5).
 
 ### 9.14 Custom careers pages — the change watcher (built 2026-10-13)
 
@@ -389,7 +389,7 @@ way to add or change one without the seed script.
 
 ### 9.16 The shared source catalog (built 2026-11-16)
 
-Hosted Shortlist (Agents.md §2.1) can't seed every new account from a script on the server, and
+Hosted Shortlist (docs/product.md §2.1) can't seed every new account from a script on the server, and
 a company's board that moves shouldn't need every user to fix it. So the sources live once, in a
 catalog an admin curates, and users follow from it.
 
@@ -473,7 +473,7 @@ the user wants a resume for that description without Shortlist having found the 
 - **A regular Job:** `source: 'manual'` ("via you"), no `jobSource`, status **Interested**
   (adding it is interest), scored at once as a user-requested analysis (not held by the
   daily cap, docs/ai-scoring.md §12.3). The job page then offers "Tailor a resume" with the
-  usual cost confirm — tailoring stays a separate, explicit request (Agents.md §1.2).
+  usual cost confirm — tailoring stays a separate, explicit request (docs/product.md §1.2).
 - **Deduplicated with discovery's hash** (`dedupeHash`, moved to `@shortlist/shared/node` so
   the API and worker share it): the same role already here as an alert summary
   (`isPartial`) gets the pasted description and is re-scored — the LinkedIn-alert case;

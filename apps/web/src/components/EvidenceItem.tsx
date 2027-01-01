@@ -10,7 +10,7 @@ const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 // One piece of evidence (design board 4): the user's own words, where and how deeply, and
 // the Confirm action (the API calls it verify). It's never optimistic — "Confirmed" shows only
-// after the server says so (Agents.md §6.3). Editing happens in the evidence sheet.
+// after the server says so (docs/product.md §6.3). Editing happens in the evidence sheet.
 export function EvidenceItem({
   evidence,
   source,

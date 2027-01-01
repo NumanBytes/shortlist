@@ -2,7 +2,7 @@
 
 How users pay for a plan: the provider, the data we keep, and the webhook that changes a plan.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 20. Payments (built 2026-11-17)

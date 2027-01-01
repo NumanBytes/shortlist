@@ -10,7 +10,7 @@ import { AddRow, Group, Row } from '../../components/ListGroup';
 const year = (iso: string | null) => (iso ? new Date(iso).getUTCFullYear() : null);
 
 // Roles and projects: tap one to edit it, or add one. Changing what one claims (or
-// deleting it) unconfirms what you did there — the sheets say so (Agents.md §6.3).
+// deleting it) unconfirms what you did there — the sheets say so (docs/product.md §6.3).
 export function Roles() {
   const roles = useWorkExperiences();
   const [editing, setEditing] = useState<WorkExperience | 'new' | null>(null);

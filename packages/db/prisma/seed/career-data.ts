@@ -1,4 +1,4 @@
-// The builder's career database, drafted from Agents.md §6.
+// The builder's career database, drafted from docs/product.md §6.
 //
 // Everything here is seeded UNVERIFIED. It is a draft of claims, not a set of facts:
 // each item must be reviewed — and reworded if needed — by the user, then verified

@@ -48,7 +48,7 @@ export class SkillsService {
         // Renaming un-verifies every piece of evidence under the skill. Evidence was
         // verified as proof of "React"; after a rename to "Azure" it would silently
         // vouch for a skill the user never confirmed — the exact shape of the
-        // Azure B2C incident (Agents.md §1). The user must re-verify under the new name.
+        // Azure B2C incident (docs/product.md §1). The user must re-verify under the new name.
         if (renamed) {
           await tx.skillEvidence.updateMany({
             where: { skillId: id, isVerified: true },

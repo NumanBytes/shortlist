@@ -2,7 +2,7 @@
 
 How the repo is worked on: conventions, testing, migrations.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 15. Development workflow and conventions
@@ -63,7 +63,7 @@ env with Zod at startup and refuses to start on bad config. Secrets are never co
   --from-schema-datasource … --to-schema-datamodel … --script`), review it, save it as a
   migration, and apply with `migrate deploy`.
 - **Never** pass the dev database as `--shadow-database-url`, and never run `migrate
-  reset` against data you care about ([§1.3](../Agents.md)).
+  reset` against data you care about ([§1.3](product.md)).
 
 ### 15.5 Code layout (2026-10-12)
 
@@ -134,4 +134,7 @@ from reaching `main`.
   the other in the same commit. The first `AGENTS.md` was a find-and-replace of "Claude" with
   "Codex", which also renamed the product's Claude API ("the Codex API key") and pointed to an
   `apps/web/AGENTS.md` that doesn't exist; it was regenerated from `CLAUDE.md`.
+  The product rules were in `Agents.md` until 2026-12-31; they are now `docs/product.md`, because
+  two names that differ only by case overwrite each other on case-insensitive drives. Never add
+  a file whose name differs from another's only by case. Applied migrations still say `Agents.md`.
 

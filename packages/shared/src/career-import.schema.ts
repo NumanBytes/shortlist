@@ -262,7 +262,7 @@ export function checkCareerExtraction(
   const items: CheckedItem[] = [];
   for (const i of out.items) {
     const what = `${i.skill}: "${i.whatIDid}"`;
-    // The user's own words are the only source a resume bullet may come from (Agents.md §6.2),
+    // The user's own words are the only source a resume bullet may come from (docs/product.md §6.2),
     // so an item must be a quote — never a paraphrase the user didn't write.
     if (normalizeForQuote(i.whatIDid).length < 15 || !isWholeQuote(resumeText, i.whatIDid)) {
       dropped.push({ what, reason: "it isn't a quote from your resume" });

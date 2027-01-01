@@ -2,33 +2,33 @@
 
 Every design decision with its date and where it is described. Newest entries are added here in the same change that makes them.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 16. Decision log
 
 | Date | Decision | Why / notes |
 |---|---|---|
-| 2026-09 | The human always clicks submit; full automation rejected | ToS bans auto-applying; recruiters detect bots; every claim must be approved ([§1.2](../Agents.md)) |
-| 2026-09 | `isVerified` defaults false; generation reads verified evidence only | Azure B2C incident ([§1.3](../Agents.md)) |
-| 2026-09 | Name "Shortlist"; English names only | [§2](../Agents.md) |
+| 2026-09 | The human always clicks submit; full automation rejected | ToS bans auto-applying; recruiters detect bots; every claim must be approved ([§1.2](product.md)) |
+| 2026-09 | `isVerified` defaults false; generation reads verified evidence only | Azure B2C incident ([§1.3](product.md)) |
+| 2026-09 | Name "Shortlist"; English names only | [§2](product.md) |
 | 2026-09 | API / worker / web as separate processes; Redis queue-only | [§4](architecture.md) |
 | 2026-09 | NestJS, hand-rolled JWT, Zod-only validation, Postgres+Prisma, React+Vite | [§14](architecture.md) |
 | 2026-09-30 | Feature-branch + PR workflow; no long-lived develop branch | [§15.1](development.md) |
 | 2026-09-30 | No Claude attribution in commits/PRs | User request |
 | 2026-09-30 | bcrypt (argon2 removed); passwords ≤72 bytes; emails lowercased | [§8.1](security.md) |
 | 2026-09-30 | Refresh rotation with reuse detection; opaque tokens hashed with SHA-256 | [§8.1](security.md) |
-| 2026-09-30 | Evidence edits and skill renames un-verify; verify is its own endpoint | [§6.3](../Agents.md) |
+| 2026-09-30 | Evidence edits and skill renames un-verify; verify is its own endpoint | [§6.3](product.md) |
 | 2026-09-30 | Case-insensitive skill names via raw-SQL index | [§5.2](architecture.md) |
-| 2026-09-30 | Role/project claim-field edits and deletes un-verify linked evidence; http(s)-only URLs | [§6.3](../Agents.md), [§8.5](security.md) |
+| 2026-09-30 | Role/project claim-field edits and deletes un-verify linked evidence; http(s)-only URLs | [§6.3](product.md), [§8.5](security.md) |
 | 2026-09-30 | Career data seeded unverified with guards; dates supplied by the user | [§7](career-data.md) |
-| 2026-09-30 | Never use the dev DB as a Prisma shadow database | Shadow-DB reset incident ([§1.3](../Agents.md)) |
+| 2026-09-30 | Never use the dev DB as a Prisma shadow database | Shadow-DB reset incident ([§1.3](product.md)) |
 | 2026-10-01 | Refresh token only in an httpOnly SameSite=Strict cookie; web and API must share a site | [§8.2](security.md), [§4](architecture.md) |
 | 2026-10-01 | Access token in memory only; single-flight + Web Lock refresh | [§8.3](security.md) |
 | 2026-10-01 | Tailwind CSS and TanStack Query for the web app | User's choice ([§14](architecture.md)) |
 | 2026-10-01 | Adapters per platform, not per company; all 48 sources recorded as data | [§9.2](discovery.md)–9.3 |
 | 2026-10-01 | Two-stage rule filter driven by per-user `DiscoveryPreferences` | [§9.6](discovery.md) |
-| 2026-10-01 | Posting age enforced on aggregators only | Age-filter incident ([§1.3](../Agents.md)) |
+| 2026-10-01 | Posting age enforced on aggregators only | Age-filter incident ([§1.3](product.md)) |
 | 2026-10-01 | Dedupe by normalized company+title, location excluded | [§9.7](discovery.md) |
 | 2026-10-01 | BullMQ scheduler stored in Redis (not in-process cron); fan-out per source | [§9.8](discovery.md) |
 | 2026-10-01 | Manual run cooldown 6h; API enqueue bounded by 3s timeout → 503 | [§9.9](discovery.md) |
@@ -63,10 +63,10 @@ Every design decision with its date and where it is described. Newest entries ar
 | 2026-10-02 | Exact skill-name matches decided in code; alternatives extracted as one requirement; remote regions by allow-list | [§9.6](discovery.md), [§12.1](ai-scoring.md) — from the first real run |
 | 2026-10-02 | UI redesign: semantic tokens + automatic dark mode, bottom tab bar on phones, score-ring rows, split list/detail, URL list state, SKIPs folded | [§8.4](web-design.md) |
 | 2026-10-02 | Resume tailoring before email alerts | User's choice ([§17.2](roadmap.md)) |
-| 2026-10-02 | COMMERCIAL + WORKING → Skills section + Experience bullets worded as what was actually done | User's choice ([§6.1](../Agents.md)) |
+| 2026-10-02 | COMMERCIAL + WORKING → Skills section + Experience bullets worded as what was actually done | User's choice ([§6.1](product.md)) |
 | 2026-10-02 | Profile (resume header fields) and Education tables; personal data in the DB only | [§5.2](architecture.md) |
-| 2026-10-02 | Projects can belong to a role; the link is a claim field | [§5.2](architecture.md), [§6.3](../Agents.md) |
-| 2026-10-02 | Evidence context and depth editable in the UI; the edit un-verifies | [§6.3](../Agents.md) |
+| 2026-10-02 | Projects can belong to a role; the link is a claim field | [§5.2](architecture.md), [§6.3](product.md) |
+| 2026-10-02 | Evidence context and depth editable in the UI; the edit un-verifies | [§6.3](product.md) |
 | 2026-10-02 | Seed is a one-time bootstrap; afterwards the database is canonical | [§7.4](career-data.md) |
 | 2026-10-02 | Tailoring built: Sonnet words bullets citing E-refs; code checks each bullet (placement, belonging, Azure/Node, numbers, uncited technologies, building verbs) and drops failures with a reason | [§13.1](resume.md) |
 | 2026-10-02 | Tailoring only on the user's request, from an Interested, scored job | [§13.1](resume.md) |
@@ -77,7 +77,7 @@ Every design decision with its date and where it is described. Newest entries ar
 | 2026-10-04 | Design fidelity pass (side-by-side with each board) + phase 3 screens; System/Light/Dark appearance (pre-paint, per device); single-source retry, today's spend, jobs this week | [§8.4.1](web-design.md) — user doubted fidelity, asked for a theme switch |
 | 2026-10-04 | E2E tests use Redis database 15, never 0 | [§15.3](development.md) — a running dev worker consumed the jobs e2e tests queued |
 | 2026-10-11 | App icon and in-app mark: "the slice" (three bars on one diagonal cut, the green one past it), one geometry for favicon, home screen and header; PNGs rendered from SVG by `icons/render.sh`; separate full-bleed maskable icon | [§8.4.3](web-design.md) — user found the checkmark too basic; chosen from 7 drawn options |
-| 2026-10-11 | Docs split: `Agents.md` keeps why/scope/truthfulness/working agreements plus a map; each area gets a `docs/*.md` file; section numbers kept stable across files; decisions go in the topic file + this log | [Agents.md](../Agents.md) — 2,079 lines was too long to read; one file mixed reference and history |
+| 2026-10-11 | Docs split: `docs/product.md` keeps why/scope/truthfulness/working agreements plus a map; each area gets a `docs/*.md` file; section numbers kept stable across files; decisions go in the topic file + this log | [product.md](product.md) — 2,079 lines was too long to read; one file mixed reference and history |
 | 2026-10-11 | Code review fixes: prune expired refresh tokens on issue; analysis DONE is a compare-and-set on `rawJD`; one `mapPostings` validation boundary (http(s) URLs); queue/dedupe ids shared via `@shortlist/shared` (nightly fan-out gains a dedupe id); `EmailMessage.parserFailed` flag; atomic OAuth-state consume; GCM tag pinned to 16 bytes | [§8.1](security.md), [§9.3](discovery.md), [§9.8](discovery.md), [§10.3](email-alerts.md), [§10.4](email-alerts.md), [§12.1](ai-scoring.md) |
 | 2026-10-11 | Icon follow-ups: every PNG rendered from `favicon.svg` alone (checked load, all-or-nothing); install sheet uses the Logo; Caddy `no-cache` on icons | [§8.4.3](web-design.md) |
 | 2026-10-12 | Code grouped by feature: web `features/<area>/` (page + its components + tests), `components/` only for shared pieces, `layout/`, `lib/hooks/`; tests stay beside their file (no `__tests__/`); `packages/shared` runs its own Vitest tests; worker's BullMQ Redis connection registered at the root (`src/redis.ts`) | [§15.3](development.md), [§15.5](development.md) — user found the flat `components/` folder hard to navigate |
@@ -115,7 +115,7 @@ Every design decision with its date and where it is described. Newest entries ar
 | 2026-10-04 | No navigation blocking while tailoring (work runs in the worker); app-wide "Tailoring resume" bar instead; the Jobs tab returns to the last jobs URL | [§8.4](web-design.md), user request |
 | 2026-10-04 | "Find new jobs" on the Jobs page and Sources: queues boards + Gmail check; per-source dedup id; `GET /discovery/status` | [§9.9](discovery.md), user request |
 | 2026-10-04 | "Found 2d ago" is the only time on a job row (posting age only on the detail page); jobs filterable by source (`?sourceId=`), linked from Sources and the Gmail card | [§8.4](web-design.md), user request |
-| 2026-10-04 | Add skill (with its first evidence) and Add evidence in the Evidence screen; always unverified | [§6.3](../Agents.md), user request |
+| 2026-10-04 | Add skill (with its first evidence) and Add evidence in the Evidence screen; always unverified | [§6.3](product.md), user request |
 | 2026-10-02 | `TailoredResume` replaced by `ResumeVariant` + `JobResume`; reuse threshold is a setting (0.85) | [§5.2](architecture.md), [§13.2](resume.md), [§13.4](resume.md) |
 | 2026-10-02 | CV reconciled: title Software Engineer, Docker PRODUCTION + CI/CD WORKING, CV-only claims added unverified, context-less CV skills recorded PERSONAL/WORKING | User's answers ([§7.5](career-data.md)) |
 | 2026-10-13 | Analysis output: `sameAs`/`relatedTo` capped at 100 refs (was 10) — caps are sanity bounds, never set where a valid answer can exceed them | [§12.1](ai-scoring.md) — a production job failed scoring with "expected array to have <=10 items" |
@@ -125,7 +125,7 @@ Every design decision with its date and where it is described. Newest entries ar
 | 2026-10-13 | Pinned projects: `Project.isPinned` ("Always on my resume") — not a claim; tailoring must include them; if the model omits one, `assembleResume()` falls back to the user's own verified words (still checked) | [§13.7](resume.md) — user saw projects swap between tailoring runs |
 | 2026-10-13 | Resume reuse needs coverage ≥ the setting **and** focus (share of the variant's profile the job asks for) ≥ 0.6; card reads "Covers N% of this job's requirements", not "N% match" | [§13.2](resume.md) — a 2-requirement job was offered the 18-requirement MERN resume as "100% match" |
 | 2026-10-13 | Known false claims moved from code to data: `NeverClaim` (term + ANYWHERE / PAID_WORK), edited on Profile; migration carries Azure / Node.js / Express over for CloudCard users; terms also listed in the tailoring prompt | [§13.8](resume.md), [§7.2](career-data.md) — user: the app must work for any user, not only its builder |
-| 2026-10-13 | Placement: PERSONAL + PRODUCTION → Projects and Skills, never Experience. ACADEMIC + PRODUCTION and PERSONAL + MAINTENANCE stay open | [§6.1](../Agents.md) — user's answer; Shortlist's production items had been placed nowhere, so it never reached a resume |
+| 2026-10-13 | Placement: PERSONAL + PRODUCTION → Projects and Skills, never Experience. ACADEMIC + PRODUCTION and PERSONAL + MAINTENANCE stay open | [§6.1](product.md) — user's answer; Shortlist's production items had been placed nowhere, so it never reached a resume |
 | 2026-10-13 | Resume import: PDF text read in the browser (pdf.js, lazy, not precached); worker reads it with Sonnet; code keeps only quotes (`checkCareerExtraction()`); all unverified, additive; text cleared after | [§7.6](career-data.md) — user chose PDF upload; browser-side over server parsing so the API takes no files and does no slow work |
 | 2026-10-13 | Onboarding at `/welcome` for accounts with nothing saved; search settings editable (`PUT /discovery/preferences`, whole form) starting from neutral `STARTER_DISCOVERY_PREFERENCES`; remote boards in one tap from shared `REMOTE_BOARDS` | [§9.13](discovery.md) — user: the app must serve any user who installs it, while staying self-hosted |
 | 2026-10-13 | Milestone 2: JazzHR, Zoho Recruit, OpenCATS adapters; config is the careers page URL checked per platform; descriptions from embedded JSON-LD JobPosting where present; a vanished Zoho site is a FAILED run; migration enables the 7 working sources (SlashNext off) and fixes Tintash's URL | [§9.3](discovery.md) — user: jobs from their own company list "at every cost" |
@@ -154,9 +154,9 @@ Every design decision with its date and where it is described. Newest entries ar
 | 2026-10-14 | Email verification and password reset over any SMTP server (Nodemailer, in the worker); tokens made in the worker and stored only as SHA-256, single use, 24 h / 1 h; unverified accounts get 403 except `@AllowUnverified` routes, via an `ev` access-token claim; existing accounts backfilled verified; no SMTP = accounts start verified and reset is unavailable | [§8.7](security.md) — production: open sign-ups had no verification, and no forgot-password |
 | 2026-10-14 | Forgot password always answers "sent" and logs (not returns) queue failures; a reset revokes every session | [§8.7](security.md) — don't reveal which emails have accounts; a reset often means someone else got in |
 | 2026-10-14 | The UI audit section is web-design.md §8.6 (was §8.5, which security.md already used) | [§8.6](web-design.md) — section numbers are shared across files |
-| 2026-11-15 | **Shortlist becomes a hosted product for many users** (reverses 2026-10-12 "self-hosted, for the builder's own use"): open sign-ups, a shared source catalog, email forwarding instead of Gmail OAuth, paid plans later; the builder is one user among many | [§2.1](../Agents.md) — the user, after reviewing Shortlist against their Job Radar prototype |
+| 2026-11-15 | **Shortlist becomes a hosted product for many users** (reverses 2026-10-12 "self-hosted, for the builder's own use"): open sign-ups, a shared source catalog, email forwarding instead of Gmail OAuth, paid plans later; the builder is one user among many | [§2.1](product.md) — the user, after reviewing Shortlist against their Job Radar prototype |
 | 2026-11-15 | New users without search settings get `STARTER_DISCOVERY_PREFERENCES`, never the builder's filter (renamed `BUILDER_DISCOVERY_PREFERENCES`, kept only as a test example); accounts already running discovery on it got it as their own row in the migration | [§9.13](discovery.md) — a user who skipped onboarding was filtered for Lahore frontend jobs |
-| 2026-11-15 | `User.role` (USER/ADMIN), checked from the database on every admin request (not the token); non-admins get 404; the first admin is made with `db:set-role` on the server, never through the API | [§2.1](../Agents.md), [§8.5](security.md) — a demotion must take effect at once; a 403 would reveal the routes |
+| 2026-11-15 | `User.role` (USER/ADMIN), checked from the database on every admin request (not the token); non-admins get 404; the first admin is made with `db:set-role` on the server, never through the API | [§2.1](product.md), [§8.5](security.md) — a demotion must take effect at once; a 403 would reveal the routes |
 | 2026-11-15 | The monthly AI budget is admin-only (`PUT /admin/users/:id/ai-budget`); users keep the daily scoring limit and the reuse threshold; new accounts start at $1/month, existing ones kept $4.50 | [§12.3](ai-scoring.md) — the server's Anthropic key pays for every account |
 | 2026-11-15 | `AI_SERVER_MONTHLY_BUDGET_USD`: a cap on every account's AI spend together, checked by `BudgetGuard` before every call after the user's own; over it, work is DEFERRED and the user is told AI is paused, without the server's spend | [§12.3](ai-scoring.md) — one key, many users |
 | 2026-11-15 | `User.timeZone` (IANA, from the browser at sign-up, default UTC): the digest is checked hourly and sent at `DIGEST_HOUR` on each user's clock (caught up for two hours, never later); quiet hours use the same clock; nightly discovery and scoring stay on the server's `DISCOVERY_TZ` | [§19.4](notifications.md) — a digest at 08:00 Lahore time arrives at night in New York |
@@ -204,6 +204,7 @@ Every design decision with its date and where it is described. Newest entries ar
 | 2026-12-01 | A gap on a job offers the next step in place: add what you did → confirm → "Score again" (only when a skill was confirmed since scoring, `unscoredSkillIds`) | [§8.4.8](web-design.md) — the fix belongs where the gap is seen; re-scoring costs a plan unit, so it's offered only when it can change the answer |
 | 2026-12-01 | Skill names match by the existing `normalizeSkillName()` (case, punctuation, ".js" and plural ignored) wherever a gap meets the user's skills | [§7.7](career-data.md) — "Node.js" and "NodeJS" are one skill |
 | 2026-12-01 | The application kit is built by code from confirmed data (`buildApplicationKit()`), not written by a model | [§13.5](resume.md) — free for every job, and can't claim what isn't confirmed; a model-polished version can come later behind the resume's checks |
-| 2026-12-01 | A posting that gives an email address is applied to by a `mailto:` draft the user's own mail app opens; Shortlist never sends | [§13.5](resume.md), Agents.md §1.2 — the user attaches and sends |
+| 2026-12-01 | A posting that gives an email address is applied to by a `mailto:` draft the user's own mail app opens; Shortlist never sends | [§13.5](resume.md), docs/product.md §1.2 — the user attaches and sends |
 | 2026-12-01 | Answers for application forms (`ApplicationAnswers`, one row per user, all optional) are saved once and shown in every kit | [§13.5](resume.md) — the same seven questions on almost every form |
-| 2026-12-01 | The cover note quotes one confirmed item in the user's own words; never-claim terms and unconfirmed evidence are never named | [§13.5](resume.md), Agents.md §6 — every claim traces to a user-written `whatIDid` |
+| 2026-12-01 | The cover note quotes one confirmed item in the user's own words; never-claim terms and unconfirmed evidence are never named | [§13.5](resume.md), docs/product.md §6 — every claim traces to a user-written `whatIDid` |
+| 2026-12-31 | `Agents.md` renamed to `docs/product.md` | [§15.6](development.md) — it differed from `AGENTS.md` only by case, so a copy through a case-insensitive drive overwrote one with the other; applied migrations keep the old name in their comments (checksummed) |

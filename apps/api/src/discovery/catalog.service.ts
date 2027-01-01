@@ -32,7 +32,7 @@ const providerOf = (config: unknown) => {
 
 type FollowResult = { sourceId: string; status: 'followed' | 'resumed' | 'already' };
 
-// The shared source catalog (hosted Shortlist, Agents.md §2.1; docs/discovery.md §9.16). An admin
+// The shared source catalog (hosted Shortlist, docs/product.md §2.1; docs/discovery.md §9.16). An admin
 // curates it; any user follows from it. Following makes the user's own JobSource row, linked to
 // the entry, so discovery, run history and health stay per user and the worker is unchanged.
 // While linked, the entry decides the name and address: an admin's fix reaches every follower.

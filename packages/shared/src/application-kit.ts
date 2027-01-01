@@ -5,7 +5,7 @@ import { commercialYears, normalizeSkillName } from './scoring.js';
 // The application kit (docs/resume.md §13.5): per job, everything the user needs to apply
 // themselves — how to apply, the answers application forms ask for, and drafted messages.
 // Built by code from the user's own confirmed data, never by a model, so it is free and can't
-// claim anything the user hasn't confirmed. Shortlist prepares; the user sends (Agents.md §1.2).
+// claim anything the user hasn't confirmed. Shortlist prepares; the user sends (docs/product.md §1.2).
 
 // ── Saved answers ────────────────────────────────────────────────────────────
 // Written once by the user, copied into each form. Empty text clears a field.

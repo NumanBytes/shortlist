@@ -2,7 +2,7 @@
 
 Hand-rolled JWT auth, the refresh cookie, rate limits and other security decisions.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 8. Authentication and security
@@ -107,7 +107,7 @@ Max-Age = 30 days`.
   Paddle's signature (HMAC-SHA256 over the raw body, 5-second window, constant-time compare) is
   its authentication, and event ids make it idempotent. The browser never names a price or a user —
   checkouts are created on the server — and Paddle holds every card detail.
-- **Admin role (2026-11-15, [§2.1](../Agents.md)).** `User.role` is USER or ADMIN. Admin routes
+- **Admin role (2026-11-15, [§2.1](product.md)).** `User.role` is USER or ADMIN. Admin routes
   (`/admin/*`) sit behind `AdminGuard`, which reads the role **from the database on every
   request** rather than putting it in the access token: a token lives 15 minutes, and a demoted
   admin must lose access at once. A non-admin gets **404**, as for another user's resource — a
