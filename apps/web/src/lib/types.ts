@@ -20,7 +20,7 @@ export interface PublicUser {
   createdAt: string;
 }
 
-// One account as an admin sees it (GET /admin/users, Agents.md §2.1).
+// One account as an admin sees it (GET /admin/users, docs/product.md §2.1).
 export interface AdminUser {
   id: string;
   email: string;

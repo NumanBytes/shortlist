@@ -1,6 +1,6 @@
 import type { CareerData } from './career-data.ts';
 
-// Claims that are known to be false (Agents.md §6). If the seed data ever contains
+// Claims that are known to be false (docs/product.md §6). If the seed data ever contains
 // one, refuse to write anything.
 const FORBIDDEN_TEXT = [/azure/i];
 const NEVER_COMMERCIAL = new Set(['node.js', 'express.js', 'mongodb']);

@@ -2,7 +2,7 @@
 
 Tailoring, the resume library, approval and printing, and the application kit.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 13. Resume tailoring, the resume library, and the application kit
@@ -61,7 +61,7 @@ Tailoring, the resume library, approval and printing, and the application kit.
      be inflated.
   Limits: 6 bullets per role, 3 per project. Every role is listed (a resume doesn't hide
   jobs); a project with no surviving bullet is left out.
-- **Skills section:** only skills placeable in Skills ([§6.1](../Agents.md)). A skill whose verified
+- **Skills section:** only skills placeable in Skills ([§6.1](product.md)). A skill whose verified
   evidence is all EXPOSURE goes in a **"Learning"** group that code labels, whatever the
   model did — listing NestJS beside React would overstate it (decided 2026-10-02).
 - **Layout:** the user's own CV (centred name and contact line; Experience with bold
@@ -177,7 +177,7 @@ answered by the job's `JobResume`.
 
 ### 13.5 The application kit (built 2026-12-01, batch 4)
 
-Per job, everything the user needs to apply themselves (Agents.md §1.2: Shortlist prepares,
+Per job, everything the user needs to apply themselves (docs/product.md §1.2: Shortlist prepares,
 the user sends). A card under the job's resume ("Application kit") opens `/jobs/:id/kit`.
 
 - **Built by code, not a model** (`buildApplicationKit()`, `packages/shared/src/application-kit.ts`,
@@ -241,7 +241,7 @@ depending on the posting.
 - Pinning changes nothing already generated: tailor again to apply it.
 - **Why Shortlist never appeared:** its PERSONAL + PRODUCTION items were placed nowhere
   while that combination was undecided, so only its working-level items could be bullets.
-  Decided 2026-10-13: Projects and Skills ([§6.1](../Agents.md)).
+  Decided 2026-10-13: Projects and Skills ([§6.1](product.md)).
 
 ### 13.8 The never-claim list (built 2026-10-13)
 

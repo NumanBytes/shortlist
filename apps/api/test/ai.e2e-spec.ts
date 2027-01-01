@@ -210,7 +210,7 @@ describe('AI analysis API (e2e)', () => {
       await t.http().patch('/api/v1/ai/settings').set(user.auth).send({ model: 'claude-fable-5-1' }).expect(400);
     });
 
-    // The server's key pays for every call (Agents.md §2.1): only an admin sets the budget.
+    // The server's key pays for every call (docs/product.md §2.1): only an admin sets the budget.
     it('refuses to let a user raise their own budget', async () => {
       const user = await t.register();
       await t.http().patch('/api/v1/ai/settings').set(user.auth).send({ monthlyBudgetUsd: 100 }).expect(400);

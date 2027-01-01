@@ -2,12 +2,12 @@
 
 How Shortlist behaves in the situations it was designed around.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 3. Real-world scenarios — how Shortlist behaves
 
-The principle behind every answer: **Shortlist prepares, the user submits** ([§1.2](../Agents.md)).
+The principle behind every answer: **Shortlist prepares, the user submits** ([§1.2](product.md)).
 Every automated flow ends the same way — a notification "Resume ready for X", the user
 reviews it in the app, applies on the original site, and taps "I applied."
 

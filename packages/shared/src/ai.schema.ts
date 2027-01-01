@@ -67,7 +67,7 @@ export const AiSettingsSchema = z
 export type AiSettingsInput = z.infer<typeof AiSettingsSchema>;
 
 // What a user may change themselves. Not the monthly budget: on hosted Shortlist the server's
-// Anthropic key pays for every call, so only an admin sets it (SetAiBudgetSchema, Agents.md
+// Anthropic key pays for every call, so only an admin sets it (SetAiBudgetSchema, docs/product.md
 // §2.1). Sending it here is a 400, not silently ignored. The daily limit and the reuse
 // threshold can't spend past the budget, so they stay the user's.
 export const UpdateAiSettingsSchema = AiSettingsSchema.omit({ monthlyBudgetUsd: true })

@@ -348,7 +348,7 @@ export function useSetSourceEnabled() {
   });
 }
 
-// ── Roles and projects (career truth, Agents.md §6) ───────────────────────────
+// ── Roles and projects (career truth, docs/product.md §6) ───────────────────────────
 // A change to what a role or project claims un-verifies its linked evidence on the
 // server, so the skills list is refetched too.
 function useCareerMutation<V>(request: (vars: V) => Promise<unknown>) {
@@ -676,7 +676,7 @@ export const useAuthOptions = () =>
     staleTime: Infinity,
   });
 
-// ── Admin (hosted Shortlist, Agents.md §2.1) ─────────────────────────────────
+// ── Admin (hosted Shortlist, docs/product.md §2.1) ─────────────────────────────────
 // The API answers 404 to anyone else, so these run only for an admin.
 export const adminKeys = { users: ['admin', 'users'] as const };
 

@@ -19,7 +19,7 @@ import {
 import type { Evidence, Skill } from '../lib/types';
 import { Button, INPUT, Segmented, Sheet } from './ui';
 
-// Plain-language meaning of each level — these decide where a claim may appear (Agents.md §6.1).
+// Plain-language meaning of each level — these decide where a claim may appear (docs/product.md §6.1).
 export const CONTEXTS = [
   { value: 'COMMERCIAL', label: 'Commercial', hint: 'Paid work' },
   { value: 'PERSONAL', label: 'Personal', hint: 'Personal or self-taught' },
@@ -68,7 +68,7 @@ export type EvidenceSheetMode =
   | { kind: 'edit'; evidence: Evidence; skillName: string };
 
 // The evidence sheet (design board 4b): add a skill with its first evidence, add evidence
-// to a skill, or edit an item. Truthfulness (Agents.md §6): new evidence is always saved
+// to a skill, or edit an item. Truthfulness (docs/product.md §6): new evidence is always saved
 // unverified (no request body can carry isVerified); an edit sends only what changed and
 // un-verifies the item; everything is checked with the API's own schemas first.
 export function EvidenceSheet({

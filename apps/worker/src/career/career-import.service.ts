@@ -103,7 +103,7 @@ export class CareerImportService {
 
   // Adds what's new; reuses what the user already has (same role, project or skill name);
   // never edits or re-verifies an existing row. isVerified is never set: the default (false)
-  // is the Azure-incident safeguard (Agents.md §6).
+  // is the Azure-incident safeguard (docs/product.md §6).
   private store(userId: string, c: CheckedCareer): Promise<ImportCounts> {
     return this.prisma.$transaction(
       async (tx) => {

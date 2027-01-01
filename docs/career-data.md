@@ -2,7 +2,7 @@
 
 The career database: the one-time seed and how it was reconciled with the CV.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 7. The career database (seed reference)
@@ -50,7 +50,7 @@ CloudCard (role), Manzil and Shortlist (personal, not shipped).
 
 ### 7.2 Known false claims that must never resurface
 
-- **"Azure B2C"** — false. CloudCard's B2C layer is in-house Ruby ([§1.3](../Agents.md)).
+- **"Azure B2C"** — false. CloudCard's B2C layer is in-house Ruby ([§1.3](product.md)).
 - **Node.js / Express.js as CloudCard experience** — false. The only Node/Express
   experience is the self-taught MERN work. Building Shortlist's backend in NestJS is
   meant to turn this into real, verifiable evidence — **which the user must add in their

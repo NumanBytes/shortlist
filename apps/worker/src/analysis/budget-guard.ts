@@ -22,7 +22,7 @@ const DAY_MS = 24 * 3600 * 1000;
 // was rejected. With ANALYSIS_CONCURRENCY parallel calls, a burst can overshoot a cap by
 // at most that many calls; the Console's prepaid balance is the hard stop behind this.
 //
-// Two caps, both checked before every call (Agents.md §2.1): the user's own monthly budget
+// Two caps, both checked before every call (docs/product.md §2.1): the user's own monthly budget
 // (set by an admin), and AI_SERVER_MONTHLY_BUDGET_USD across every account, since one
 // Anthropic key pays for all of them. Either one reached → the work waits (DEFERRED).
 @Injectable()

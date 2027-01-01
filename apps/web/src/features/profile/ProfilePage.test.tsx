@@ -140,7 +140,7 @@ describe('ProfilePage', () => {
     expect(screen.queryByText(/\$0\.12/)).not.toBeInTheDocument();
   });
 
-  // The server pays for AI, so only an admin changes the allowance (Agents.md §2.1).
+  // The server pays for AI, so only an admin changes the allowance (docs/product.md §2.1).
   it('shows an admin the monthly AI allowance without a way to raise it here', async () => {
     setup('ADMIN');
     renderWithProviders(<ProfilePage />, SETTINGS);

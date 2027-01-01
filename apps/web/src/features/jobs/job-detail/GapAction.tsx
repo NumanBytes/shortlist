@@ -13,7 +13,7 @@ import type { JobDetail, Skill } from '../../../lib/types';
 // - you have, but haven't confirmed it → "Confirm what you have" (the items, with Confirm);
 // - you confirmed it since the job was scored → "Score again" (one of the plan's jobs scored);
 // - you'd confirmed it already and it still didn't cover the job → "Add more".
-// Adding always saves unconfirmed (Agents.md §6.3), so saving opens the confirm sheet next.
+// Adding always saves unconfirmed (docs/product.md §6.3), so saving opens the confirm sheet next.
 export function GapAction({ job, skillName }: { job: JobDetail; skillName: string }) {
   const skills = useSkills();
   const analyze = useAnalyzeJob();

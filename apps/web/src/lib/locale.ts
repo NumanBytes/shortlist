@@ -1,6 +1,6 @@
 import type { PaperSizeValue } from '@shortlist/shared';
 
-// Defaults read from the browser at sign-up (Agents.md §2.1): the account's clock for the
+// Defaults read from the browser at sign-up (docs/product.md §2.1): the account's clock for the
 // morning digest and quiet hours, and the paper its resume prints on. Both are editable on
 // Profile → Settings, so a wrong guess costs one tap.
 

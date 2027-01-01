@@ -1,5 +1,5 @@
 // Builds the analysis request. What goes in is a truthfulness boundary:
-// ONLY verified skills are listed (Agents.md §6.2), and only by name and category —
+// ONLY verified skills are listed (docs/product.md §6.2), and only by name and category —
 // the model decides "is this the same skill?", never "how strong is the candidate?".
 // Strength comes from evidence context/depth, in code (shared/scoring.ts).
 

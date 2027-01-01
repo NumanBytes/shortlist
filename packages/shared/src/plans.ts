@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Plans (hosted Shortlist, Agents.md §2.1; docs/ai-scoring.md §12.5). Limits are in what a user
+// Plans (hosted Shortlist, docs/product.md §2.1; docs/ai-scoring.md §12.5). Limits are in what a user
 // understands — jobs scored, resumes tailored — never in dollars. Behind them, each account's
 // dollar budget and the server-wide cap (§12.3) stay as safety stops.
 //

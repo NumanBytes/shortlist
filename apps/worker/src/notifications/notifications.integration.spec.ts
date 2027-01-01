@@ -177,7 +177,7 @@ describe('Notifier', () => {
     expect(await guard.checkPlan(user.id, 'tailoredResumes')).toEqual({ allowed: true });
   });
 
-  // One Anthropic key pays for every account (Agents.md §2.1).
+  // One Anthropic key pays for every account (docs/product.md §2.1).
   it('stops every user once the server-wide cap is reached, without naming the spend', async () => {
     const { user, notifier } = await setup();
     const capped = new BudgetGuard(prisma, notifier, { AI_SERVER_MONTHLY_BUDGET_USD: 0 });
@@ -253,7 +253,7 @@ describe('NotificationsProcessor.digest', () => {
     expect(queue.added.filter((a) => a.name === 'notify-send')).toHaveLength(1);
   });
 
-  // Each user's own morning (Agents.md §2.1): noon in Lahore is 03:00 in New York.
+  // Each user's own morning (docs/product.md §2.1): noon in Lahore is 03:00 in New York.
   it("waits for the user's own digest hour", async () => {
     const { user, processor, device } = await setup('America/New_York');
     await device(1);

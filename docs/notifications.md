@@ -2,7 +2,7 @@
 
 How news reaches the user's phone: Web Push, what is sent and when, and how it's set up.
 
-> Part of the Shortlist docs. Start with [Agents.md](../Agents.md): the product rules and a
+> Part of the Shortlist docs. Start with [product.md](product.md): the product rules and a
 > map of every file. Section numbers are shared across files.
 
 ## 19. Push notifications (built 2026-10-13)

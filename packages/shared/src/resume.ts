@@ -7,7 +7,7 @@ import { normalizeSkillName, type Context, type Depth, type Importance } from '.
 // decides what it may cite (placement rules, §6.1) and throws out any bullet that claims
 // more than its cited evidence says. The user's review is the final gate; this is the net.
 
-// ── Placement rules (Agents.md §6.1) ──────────────────────────────────────────
+// ── Placement rules (docs/product.md §6.1) ──────────────────────────────────────────
 export type ResumeSection = 'EXPERIENCE' | 'PROJECTS' | 'SKILLS';
 
 const TWO_YEARS_MS = 2 * 365.25 * 24 * 3600 * 1000;

@@ -6,7 +6,7 @@ const NOW = new Date('2026-10-02T00:00:00Z');
 const recent = new Date('2026-09-01T00:00:00Z');
 const old = new Date('2023-07-01T00:00:00Z');
 
-describe('placementFor (Agents.md §6.1)', () => {
+describe('placementFor (docs/product.md §6.1)', () => {
   it.each([
     ['COMMERCIAL', 'PRODUCTION', recent, ['EXPERIENCE', 'PROJECTS', 'SKILLS']],
     ['COMMERCIAL', 'WORKING', recent, ['EXPERIENCE', 'PROJECTS', 'SKILLS']],

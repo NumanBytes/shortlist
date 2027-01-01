@@ -5,7 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 const NOT_FOUND = 'Evidence not found';
 
-// Truthfulness rules (Agents.md §6) enforced here:
+// Truthfulness rules (docs/product.md §6) enforced here:
 // - Evidence is always created unverified; `isVerified` never comes from a request body
 //   (the Zod schemas are .strict() and have no such field).
 // - verify() is the ONLY code path that sets isVerified = true.

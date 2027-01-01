@@ -3,7 +3,7 @@ import { aiSettingsFromRow, type PlanName } from '@shortlist/shared';
 import { assignPlan } from '../billing/assign-plan.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-// What an admin of hosted Shortlist sees and controls (Agents.md §2.1): the accounts, what
+// What an admin of hosted Shortlist sees and controls (docs/product.md §2.1): the accounts, what
 // each spent on AI this month, and each one's monthly AI budget — which users can no longer
 // raise themselves, since the server's Anthropic key pays for every call.
 @Injectable()

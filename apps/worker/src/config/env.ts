@@ -25,7 +25,7 @@ const EnvSchema = z
     // Parallel model calls. Low on purpose: bounds rate-limit pressure and how far a burst
     // can overshoot the daily cap before the guard sees it.
     ANALYSIS_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
-    // Hosted Shortlist (Agents.md §2.1): the most every account TOGETHER may spend on AI in a
+    // Hosted Shortlist (docs/product.md §2.1): the most every account TOGETHER may spend on AI in a
     // calendar month (UTC), in dollars. Unset = no server-wide cap; each user's own budget
     // and the Console's prepaid balance still apply.
     AI_SERVER_MONTHLY_BUDGET_USD: z.coerce.number().min(0).optional(),

@@ -243,7 +243,7 @@ function CompanyNotes({ job }: { job: JobDetail }) {
   );
 }
 
-// Why there's no score yet — never a silent blank (Agents.md §1.3).
+// Why there's no score yet — never a silent blank (docs/product.md §1.3).
 function AnalysisState({ job }: { job: JobDetail }) {
   const analyze = useAnalyzeJob();
   // An application added without a description: there's nothing to score until one is pasted.

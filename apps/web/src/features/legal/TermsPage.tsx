@@ -3,7 +3,7 @@ import { ContactLink, H2, List, PolicyPage, nameOf } from './PolicyLayout';
 
 // Terms of service (docs/security.md §8.9). Paddle's review needs: the seller named, Paddle as
 // reseller and merchant of record, acceptable use, IP, no warranty of uptime, payment terms,
-// suspension, contact. The AI-output and truthfulness parts are Shortlist's own (Agents.md §1.2).
+// suspension, contact. The AI-output and truthfulness parts are Shortlist's own (docs/product.md §1.2).
 export function TermsPage() {
   return (
     <PolicyPage title="Terms of service" updated="19 November 2026">

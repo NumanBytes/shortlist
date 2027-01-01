@@ -134,7 +134,7 @@ const GROUPS: { label: string; statuses: JobStatus[] }[] = [
 ];
 
 // Where the job is in your search. Every change shows a toast with Undo. "Applied" only
-// records what you did — Shortlist never applies for you (Agents.md §1.2).
+// records what you did — Shortlist never applies for you (docs/product.md §1.2).
 function StatusSheet({ job, open, onClose }: { job: JobDetail; open: boolean; onClose: () => void }) {
   const setStatus = useSetJobStatus();
   const toast = useToast();

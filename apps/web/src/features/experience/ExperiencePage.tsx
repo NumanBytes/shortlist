@@ -17,7 +17,7 @@ import type { Evidence, Skill, SkillGapSummary } from '../../lib/types';
 // Experience (docs/web-design.md §8.4.8): everything resumes and scores are built from, in one
 // place — what you did with each skill (the old Evidence tab), the skills your jobs ask for,
 // then roles, projects, education, the resume import and the never-claim list (the old
-// Profile → Career). Only confirmed items are used to score jobs or write a resume (Agents.md §6).
+// Profile → Career). Only confirmed items are used to score jobs or write a resume (docs/product.md §6).
 export function ExperiencePage() {
   const email = useEmail();
   const skills = useSkills();
